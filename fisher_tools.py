@@ -622,7 +622,7 @@ def get_distance_modulus_derivatives(
     baselinecosmo='Flatw0waCDM',
     use_hsq_units=True,
 ):
-    """
+    r"""
     obtain derivatives of distance modules (DM) w.r.t cosmological and SNe parameters
 
     Latex str:

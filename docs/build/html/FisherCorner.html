@@ -361,17 +361,11 @@ get_distance_modulus_derivatives: derivatives of the distance modulus w.r.t. par
 <dl class="py function">
 <dt class="sig sig-object py" id="fisher_tools.get_distance_modulus_derivatives">
 <span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_distance_modulus_derivatives</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zarr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stretch_x1arr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color_carr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stepsize_frac</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">baselinecosmo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Flatw0waCDM'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_hsq_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_distance_modulus_derivatives" title="Link to this definition"></a></dt>
-<dd><blockquote>
-<div><p>obtain derivatives of distance modules (DM) w.r.t cosmological and SNe parameters</p>
+<dd><p>obtain derivatives of distance modules (DM) w.r.t cosmological and SNe parameters</p>
 <p>Latex str:
 Eq. (1) in page 6 bottom of <a class="reference external" href="https://arxiv.org/abs/2401.02929">https://arxiv.org/abs/2401.02929</a>
-$mu_{{</p>
-</div></blockquote>
-<p>m obs}, i} = m_{x, i} + lpha x_{1, i} - eta c_{i} + gamma G_{{
-m host}, i} - M - Delta mu_{{
-m bias}, i}$</p>
-<blockquote>
-<div><p>zarr: float array - redshift for which DM derivatives are required
+$mu_{{rm obs}, i} = m_{x, i} + alpha x_{1, i} - beta c_{i} + gamma G_{{rm host}, i} - M - Delta mu_{{rm bias}, i}$</p>
+<p>zarr: float array - redshift for which DM derivatives are required
 param_dict: dictionary with parameter values
 params: params to calcualte the derivatives for
 stretch_x1arr: SNe stretch x1. Necessary for alpha.
@@ -390,7 +384,6 @@ Must be either [‘camb’, ‘astropy’]</p>
 </dl>
 <p>Returns:
 distance_modulus_deriv_dict: distance_modulus derivative dictionary. Keys are the redshift values.</p>
-</div></blockquote>
 </dd></dl>
 
 <dl class="py function">

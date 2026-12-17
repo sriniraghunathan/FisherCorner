@@ -6,6 +6,28 @@ import copy
 import astropy
 from pylab import *
 
+__all__ = [
+    'get_param_dict',
+    'get_nl',
+    'fix_params',
+    'add_prior',
+    'combine_fisher',
+    'get_knox_errors_parent',
+    'get_knox_errors',
+    'get_sigma_of_a_parameter',
+    'set_cosmo',
+    'get_distance_modulus',
+    'get_distance_modulus_derivatives',
+    'set_camb',
+    'get_camb_cl',
+    'get_camb_cl_and_derivatives',
+    'get_sne_distance_modulus_fisher',
+    'get_fisher',
+    'get_obs_vec_id',
+    'get_obs_cov_mat',
+]
+
+
 def get_param_dict(paramfile):
     """
     Read input params file and store in a dict.
@@ -17,9 +39,11 @@ def get_param_dict(paramfile):
     param_dict: dictionary with parameter values
     """
 
-    params, paramvals = np.genfromtxt(paramfile, delimiter = '=', unpack = True, autostrip = True, dtype='unicode')
+    params, paramvals = np.genfromtxt(
+        paramfile, delimiter='=', unpack=True, autostrip=True, dtype='unicode'
+    )
     param_dict = {}
-    for p,pval in zip(params,paramvals):
+    for p, pval in zip(params, paramvals):
         if pval in ['T', 'True']:
             pval = True
         elif pval in ['F', 'False']:
@@ -34,35 +58,38 @@ def get_param_dict(paramfile):
             except:
                 pass
         # replace unallowed characters in paramname
-        p = p.replace('(','').replace(')','')
+        p = p.replace('(', '').replace(')', '')
         param_dict[p] = pval
     return param_dict
 
-def get_nl(els, rms_map_T, rms_map_P = None, fwhm = None):
+
+def get_nl(els, rms_map_T, rms_map_P=None, fwhm=None):
     """
     compute Nl - white noise + beam
     """
 
     import healpy as H
 
-    if rms_map_P is None: rms_map_P = rms_map_T * 1.414
+    if rms_map_P is None:
+        rms_map_P = rms_map_T * 1.414
 
     if fwhm is not None:
-        fwhm_radians = np.radians(fwhm/60.)
-        bl = H.gauss_beam(fwhm_radians, lmax = len(els)-1)
+        fwhm_radians = np.radians(fwhm / 60.0)
+        bl = H.gauss_beam(fwhm_radians, lmax=len(els) - 1)
     else:
-        bl = np.arange( len(els) )
+        bl = np.arange(len(els))
 
-    rms_map_T_radians = rms_map_T * np.radians(1/60.)
-    rms_map_P_radians = rms_map_P * np.radians(1/60.)
+    rms_map_T_radians = rms_map_T * np.radians(1 / 60.0)
+    rms_map_P_radians = rms_map_P * np.radians(1 / 60.0)
 
-    Nl_TT = (rms_map_T_radians)**2. / bl**2.
-    Nl_PP = (rms_map_P_radians)**2. / bl**2.
+    Nl_TT = (rms_map_T_radians) ** 2.0 / bl ** 2.0
+    Nl_PP = (rms_map_P_radians) ** 2.0 / bl ** 2.0
 
     return bl, Nl_TT, Nl_PP
 
+
 def fix_params(F_mat, param_names, fix_params):
-    
+
     """
     Fix parameters in a Fisher matrix by removing their rows and columns.
 
@@ -81,22 +108,27 @@ def fix_params(F_mat, param_names, fix_params):
     param_names_refined: list - names of the remaining (free) parameters, in matrix order.
     """
 
-    #remove parameters that must be fixed    
+    # remove parameters that must be fixed
     F_mat_refined = []
-    for pcntr1, p1 in enumerate( param_names ):
-        for pcntr2, p2 in enumerate( param_names ):
-            if p1 in fix_params or p2 in fix_params: continue
-            F_mat_refined.append( (F_mat[pcntr2, pcntr1]) )
+    for pcntr1, p1 in enumerate(param_names):
+        for pcntr2, p2 in enumerate(param_names):
+            if p1 in fix_params or p2 in fix_params:
+                continue
+            F_mat_refined.append((F_mat[pcntr2, pcntr1]))
 
-    totparamsafterfixing = int( np.sqrt( len(F_mat_refined) ) )
-    F_mat_refined = np.asarray( F_mat_refined ).reshape( (totparamsafterfixing, totparamsafterfixing) )
+    totparamsafterfixing = int(np.sqrt(len(F_mat_refined)))
+    F_mat_refined = np.asarray(F_mat_refined).reshape(
+        (totparamsafterfixing, totparamsafterfixing)
+    )
 
     param_names_refined = []
     for p in param_names:
-        if p in fix_params: continue
+        if p in fix_params:
+            continue
         param_names_refined.append(p)
 
     return F_mat_refined, param_names_refined
+
 
 def add_prior(F_mat, param_names, prior_dic):
     """
@@ -121,19 +153,31 @@ def add_prior(F_mat, param_names, prior_dic):
     fix_params: removes parameters entirely (equivalent to an infinitely tight prior).
     """
 
-    if prior_dic is None: prior_dic = {}
+    if prior_dic is None:
+        prior_dic = {}
 
-    for pcntr1, p1 in enumerate( param_names ):
-        for pcntr2, p2 in enumerate( param_names ):
+    for pcntr1, p1 in enumerate(param_names):
+        for pcntr2, p2 in enumerate(param_names):
             if p1 == p2 and p1 in prior_dic:
                 prior_val = prior_dic[p1]
-                F_mat[pcntr2, pcntr1] += 1./prior_val**2.
+                F_mat[pcntr2, pcntr1] += 1.0 / prior_val ** 2.0
 
     return F_mat
 
-def combine_fisher( F_mat_arr, param_names_arr, small_diag_element = 1e-3,
-                    param_names_diff_dic = {'a_s': 'As', 'n_s': 'ns', 'omega_c_h2': 'omch2',  'omega_b_h2': 'ombh2', 'w_0': 'ws', 'w_a': 'wa'},
-                ):
+
+def combine_fisher(
+    F_mat_arr,
+    param_names_arr,
+    small_diag_element=1e-3,
+    param_names_diff_dic={
+        'a_s': 'As',
+        'n_s': 'ns',
+        'omega_c_h2': 'omch2',
+        'omega_b_h2': 'ombh2',
+        'w_0': 'ws',
+        'w_a': 'wa',
+    },
+):
 
     """
     Combine Fisher matrices that may have different parameter sets.
@@ -150,7 +194,7 @@ def combine_fisher( F_mat_arr, param_names_arr, small_diag_element = 1e-3,
         (per-probe) Fisher matrix, so that parameters a probe does not constrain
         don't make it singular. Set to None to skip. Default: 1e-3.
         Not added to the combined matrix.
-    param_names_diff_dic: dictionary containing some param mapping.    
+    param_names_diff_dic: dictionary containing some param mapping.
 
     Returns:
     combined_F_mat: 2D array (nparams x nparams) - sum of all the Fisher matrices.
@@ -166,32 +210,32 @@ def combine_fisher( F_mat_arr, param_names_arr, small_diag_element = 1e-3,
         curr_param_names_mod = []
         for p in curr_param_names:
             if p in param_names_diff_dic:
-                curr_param_names_mod.append( param_names_diff_dic[p] )
+                curr_param_names_mod.append(param_names_diff_dic[p])
             else:
                 curr_param_names_mod.append(p)
         param_names_arr_mod.append(curr_param_names_mod)
     param_names_arr = param_names_arr_mod
-    combined_param_names = np.unique(np.concatenate( param_names_arr ) )
+    combined_param_names = np.unique(np.concatenate(param_names_arr))
     nparams = len(combined_param_names)
-    
+
     combined_F_mat = np.zeros((nparams, nparams))
     for curr_param_names, curr_F_mat in zip(param_names_arr, F_mat_arr):
-        for pcntr1, p1 in enumerate( curr_param_names ):            
-            for pcntr2, p2 in enumerate( curr_param_names ):
+        for pcntr1, p1 in enumerate(curr_param_names):
+            for pcntr2, p2 in enumerate(curr_param_names):
                 curr_pind1 = np.where(combined_param_names == p1)[0][0]
                 curr_pind2 = np.where(combined_param_names == p2)[0][0]
                 combined_F_mat[curr_pind2, curr_pind1] += curr_F_mat[pcntr2, pcntr1]
-    
+
     F_mat_mod_arr = []
     for curr_param_names, curr_F_mat in zip(param_names_arr, F_mat_arr):
         F_mat_mod = np.zeros((nparams, nparams))
         if small_diag_element is not None:
-            small_diag_mat = np.zeros_like( F_mat_mod )
+            small_diag_mat = np.zeros_like(F_mat_mod)
             np.fill_diagonal(small_diag_mat, small_diag_element)
             F_mat_mod = F_mat_mod + small_diag_mat
 
-        for pcntr1, p1 in enumerate( curr_param_names ):            
-            for pcntr2, p2 in enumerate( curr_param_names ):
+        for pcntr1, p1 in enumerate(curr_param_names):
+            for pcntr2, p2 in enumerate(curr_param_names):
                 curr_pind1 = np.where(combined_param_names == p1)[0][0]
                 curr_pind2 = np.where(combined_param_names == p2)[0][0]
                 F_mat_mod[curr_pind2, curr_pind1] += curr_F_mat[pcntr2, pcntr1]
@@ -200,7 +244,9 @@ def combine_fisher( F_mat_arr, param_names_arr, small_diag_element = 1e-3,
     return combined_F_mat, combined_param_names, F_mat_mod_arr
 
 
-def get_knox_errors_parent(els, cl_dic, nl11_dic, fsky, nl22_dic = None, nl12_dic = None, delta_el = None):
+def get_knox_errors_parent(
+    els, cl_dic, nl11_dic, fsky, nl22_dic=None, nl12_dic=None, delta_el=None
+):
     """
     Get Knox errors for every spectrum in a dictionary of power spectra.
 
@@ -238,18 +284,23 @@ def get_knox_errors_parent(els, cl_dic, nl11_dic, fsky, nl22_dic = None, nl12_di
 
     delta_cl_dic = {}
     for XX in cl_dic:
-        if XX not in ['TT', 'EE', 'TE', 'BB', 'PP']: continue
+        if XX not in ['TT', 'EE', 'TE', 'BB', 'PP']:
+            continue
 
         if XX == 'TE':
-            assert 'TT' in cl_dic and 'EE' in cl_dic, 'TE errors need TT and EE spectra in cl_dic'
-            #map 1 temperature x map 2 (or map 1) polarisation
+            assert (
+                'TT' in cl_dic and 'EE' in cl_dic
+            ), 'TE errors need TT and EE spectra in cl_dic'
+            # map 1 temperature x map 2 (or map 1) polarisation
             cl11 = cl_dic['TT'] + nl11_dic['TT']
             if nl22_dic is not None:
                 cl22 = cl_dic['EE'] + nl22_dic['EE']
             else:
                 cl22 = cl_dic['EE'] + nl11_dic['EE']
-            cl12 = cl_dic['TE'] #no TE noise
-            delta_cl_dic[XX] = get_knox_errors(els, cl11, fsky, cl22 = cl22, cl12 = cl12, delta_el = delta_el)
+            cl12 = cl_dic['TE']  # no TE noise
+            delta_cl_dic[XX] = get_knox_errors(
+                els, cl11, fsky, cl22=cl22, cl12=cl12, delta_el=delta_el
+            )
             continue
 
         if XX == 'TT':
@@ -261,7 +312,7 @@ def get_knox_errors_parent(els, cl_dic, nl11_dic, fsky, nl22_dic = None, nl12_di
 
         cl11 = cl_dic[XX] + nl11_dic[noise_key]
         if nl22_dic is not None:
-            if XX == 'PP': #no second lensing reconstruction: same as before
+            if XX == 'PP':  # no second lensing reconstruction: same as before
                 nl22 = np.zeros_like(nl11_dic[noise_key])
                 nl12 = np.zeros_like(nl11_dic[noise_key])
             else:
@@ -272,13 +323,14 @@ def get_knox_errors_parent(els, cl_dic, nl11_dic, fsky, nl22_dic = None, nl12_di
         else:
             cl22, cl12 = None, None
 
-        delta_cl_dic[XX] = get_knox_errors(els, cl11, fsky, cl22 = cl22, cl12 = cl12, delta_el = delta_el)
-
+        delta_cl_dic[XX] = get_knox_errors(
+            els, cl11, fsky, cl22=cl22, cl12=cl12, delta_el=delta_el
+        )
 
     return delta_cl_dic
 
 
-def get_knox_errors(els, cl11, fsky, cl22 = None, cl12 = None, delta_el = None):
+def get_knox_errors(els, cl11, fsky, cl22=None, cl12=None, delta_el=None):
 
     """
     Get Knox (Gaussian) errors on binned power spectra.
@@ -308,17 +360,20 @@ def get_knox_errors(els, cl11, fsky, cl22 = None, cl12 = None, delta_el = None):
         delta_el = np.diff(els)[0]
 
     if cl22 is not None and cl12 is not None:
-        cl_total = np.sqrt( (cl12**2. + cl11 * cl22)/2. )
+        cl_total = np.sqrt((cl12 ** 2.0 + cl11 * cl22) / 2.0)
     else:
         cl_total = cl11
 
-    cl_knox_err = np.sqrt(2./ (2.*els + 1.) / fsky / delta_el ) * (cl_total)
-    cl_knox_err[np.isnan(cl_knox_err)] = 0.
-    cl_knox_err[np.isinf(cl_knox_err)] = 0.
+    cl_knox_err = np.sqrt(2.0 / (2.0 * els + 1.0) / fsky / delta_el) * (cl_total)
+    cl_knox_err[np.isnan(cl_knox_err)] = 0.0
+    cl_knox_err[np.isinf(cl_knox_err)] = 0.0
 
     return cl_knox_err
 
-def get_sigma_of_a_parameter(F_mat, param_names, desired_param_arr, prior_dic = None, fix_params_arr = None):
+
+def get_sigma_of_a_parameter(
+    F_mat, param_names, desired_param_arr, prior_dic=None, fix_params_arr=None
+):
     """
     Get the marginalised 1-sigma errors on parameters from a Fisher matrix.
 
@@ -351,41 +406,50 @@ def get_sigma_of_a_parameter(F_mat, param_names, desired_param_arr, prior_dic = 
         sigma_vals = {}
         if desired_param_arr is not None:
             for desired_param in desired_param_arr:
-                sigma_vals[desired_param] = 0.
+                sigma_vals[desired_param] = 0.0
         return sigma_vals
 
     param_names_mod = np.copy(param_names)
 
-    param_names_mod = np.asarray( param_names_mod )
+    param_names_mod = np.asarray(param_names_mod)
 
-    if prior_dic is not None: #add priors.
+    if prior_dic is not None:  # add priors.
         F_mat_mod = add_prior(F_mat_mod, param_names_mod, prior_dic)
 
     if fix_params_arr is not None:
-        F_mat_mod, param_names_mod = fix_params(F_mat_mod, param_names_mod, np.asarray( fix_params_arr ))
+        F_mat_mod, param_names_mod = fix_params(
+            F_mat_mod, param_names_mod, np.asarray(fix_params_arr)
+        )
 
     cov_mat = np.linalg.inv(F_mat_mod)
-    param_names_mod = np.asarray( param_names_mod )
+    param_names_mod = np.asarray(param_names_mod)
 
     sigma_vals = {}
     if desired_param_arr is not None:
         for desired_param in desired_param_arr:
             if desired_param not in param_names_mod:
-                print('\t%s not in the Fisher matrix / params' %(desired_param))
+                print('\t%s not in the Fisher matrix / params' % (desired_param))
                 continue
-            #print('\textract sigma(%s)' %(desired_param))
+            # print('\textract sigma(%s)' %(desired_param))
             pind = np.where(param_names_mod == desired_param)
             pcntr1, pcntr2 = pind, pind
-            cov_inds_to_extract = [(pcntr1, pcntr1), (pcntr1, pcntr2), (pcntr2, pcntr1), (pcntr2, pcntr2)]
-            cov_extract = np.asarray( [cov_mat[ii] for ii in cov_inds_to_extract] ).reshape((2,2))
-            sigma = cov_extract[0,0]**0.5
-            
+            cov_inds_to_extract = [
+                (pcntr1, pcntr1),
+                (pcntr1, pcntr2),
+                (pcntr2, pcntr1),
+                (pcntr2, pcntr2),
+            ]
+            cov_extract = np.asarray(
+                [cov_mat[ii] for ii in cov_inds_to_extract]
+            ).reshape((2, 2))
+            sigma = cov_extract[0, 0] ** 0.5
+
             sigma_vals[desired_param] = sigma
 
-    
-    return sigma_vals  
+    return sigma_vals
 
-def set_cosmo(param_dict, baselinecosmo = 'Flatw0waCDM', use_hsq_units = True):
+
+def set_cosmo(param_dict, baselinecosmo='Flatw0waCDM', use_hsq_units=True):
     """
     Set up an astropy cosmology object from a parameter dictionary.
 
@@ -393,7 +457,7 @@ def set_cosmo(param_dict, baselinecosmo = 'Flatw0waCDM', use_hsq_units = True):
     param_dict: dict containing the parameter values;
         Required keys: 'h' (or 'H0'), 'ombh2', 'tcmb', 'mnu', 'neff';
         Use 'omch2' if use_hsq_units is True, otherwise use 'omega_m';
-        Use 'ws' for FlatwCDM; 
+        Use 'ws' for FlatwCDM;
         and Use 'ws' and 'wa' for Flatw0waCDM.
         Note: if 'H0' is present, param_dict['h'] = H0/100 is set in place.
     baselinecosmo: str - baseline cosmology: 'FlatLambdaCDM', 'FlatwCDM' or 'Flatw0waCDM'.
@@ -418,69 +482,85 @@ def set_cosmo(param_dict, baselinecosmo = 'Flatw0waCDM', use_hsq_units = True):
     """
     assert baselinecosmo in ['FlatLambdaCDM', 'FlatwCDM', 'Flatw0waCDM']
     if 'H0' in param_dict:
-        param_dict['h'] = param_dict['H0'] / 100.
+        param_dict['h'] = param_dict['H0'] / 100.0
     if baselinecosmo == 'FlatLambdaCDM':
         if use_hsq_units:
-            cosmo = astropy.cosmology.FlatLambdaCDM(H0 = param_dict['h']*100., 
-                                 Om0 = (param_dict['omch2'] + param_dict['ombh2']) / param_dict['h']**2., 
-                                 Ob0 = param_dict['ombh2']/param_dict['h']**2., 
-                                 Tcmb0 = param_dict['tcmb'], 
-                                 m_nu = [0., 0., param_dict['mnu']] * u.eV,
-                                 Neff = param_dict['neff'],
-                                 )    
+            cosmo = astropy.cosmology.FlatLambdaCDM(
+                H0=param_dict['h'] * 100.0,
+                Om0=(param_dict['omch2'] + param_dict['ombh2'])
+                / param_dict['h'] ** 2.0,
+                Ob0=param_dict['ombh2'] / param_dict['h'] ** 2.0,
+                Tcmb0=param_dict['tcmb'],
+                m_nu=[0.0, 0.0, param_dict['mnu']] * u.eV,
+                Neff=param_dict['neff'],
+            )
 
         else:
-            cosmo = astropy.cosmology.FlatLambdaCDM(H0 = param_dict['h']*100., 
-                                 Om0 = param_dict['omega_m'], 
-                                 Ob0 = param_dict['ombh2']/param_dict['h']**2., 
-                                 Tcmb0 = param_dict['tcmb'], 
-                                 m_nu = [0., 0., param_dict['mnu']] * u.eV,
-                                 Neff = param_dict['neff'], 
-                                 )
+            cosmo = astropy.cosmology.FlatLambdaCDM(
+                H0=param_dict['h'] * 100.0,
+                Om0=param_dict['omega_m'],
+                Ob0=param_dict['ombh2'] / param_dict['h'] ** 2.0,
+                Tcmb0=param_dict['tcmb'],
+                m_nu=[0.0, 0.0, param_dict['mnu']] * u.eV,
+                Neff=param_dict['neff'],
+            )
     elif baselinecosmo == 'FlatwCDM':
         if use_hsq_units:
-            cosmo = astropy.cosmology.Flatw0waCDM(H0 = param_dict['h']*100., 
-                                 Om0 = (param_dict['omch2'] + param_dict['ombh2']) / param_dict['h']**2., 
-                                 Ob0 = param_dict['ombh2']/param_dict['h']**2., 
-                                 Tcmb0 = param_dict['tcmb'], 
-                                 m_nu = [0., 0., param_dict['mnu']] * u.eV,
-                                 Neff = param_dict['neff'], 
-                                 w0 = param_dict['ws'], 
-                                 )
+            cosmo = astropy.cosmology.Flatw0waCDM(
+                H0=param_dict['h'] * 100.0,
+                Om0=(param_dict['omch2'] + param_dict['ombh2'])
+                / param_dict['h'] ** 2.0,
+                Ob0=param_dict['ombh2'] / param_dict['h'] ** 2.0,
+                Tcmb0=param_dict['tcmb'],
+                m_nu=[0.0, 0.0, param_dict['mnu']] * u.eV,
+                Neff=param_dict['neff'],
+                w0=param_dict['ws'],
+            )
         else:
-            cosmo = astropy.cosmology.Flatw0waCDM(H0 = param_dict['h']*100., 
-                                 Om0 = param_dict['omega_m'], 
-                                 Ob0 = param_dict['ombh2']/param_dict['h']**2., 
-                                 Tcmb0 = param_dict['tcmb'], 
-                                 m_nu = [0., 0., param_dict['mnu']] * u.eV,
-                                 Neff = param_dict['neff'], 
-                                 w0 = param_dict['ws'], 
-                                 )    
+            cosmo = astropy.cosmology.Flatw0waCDM(
+                H0=param_dict['h'] * 100.0,
+                Om0=param_dict['omega_m'],
+                Ob0=param_dict['ombh2'] / param_dict['h'] ** 2.0,
+                Tcmb0=param_dict['tcmb'],
+                m_nu=[0.0, 0.0, param_dict['mnu']] * u.eV,
+                Neff=param_dict['neff'],
+                w0=param_dict['ws'],
+            )
     elif baselinecosmo == 'Flatw0waCDM':
         if use_hsq_units:
-            cosmo = astropy.cosmology.Flatw0waCDM(H0 = param_dict['h']*100., 
-                                 Om0 = (param_dict['omch2'] + param_dict['ombh2']) / param_dict['h']**2., 
-                                 Ob0 = param_dict['ombh2']/param_dict['h']**2., 
-                                 Tcmb0 = param_dict['tcmb'], 
-                                 m_nu = [0., 0., param_dict['mnu']] * u.eV,
-                                 Neff = param_dict['neff'], 
-                                 w0 = param_dict['ws'], 
-                                 wa = param_dict['wa'], 
-                                 )
+            cosmo = astropy.cosmology.Flatw0waCDM(
+                H0=param_dict['h'] * 100.0,
+                Om0=(param_dict['omch2'] + param_dict['ombh2'])
+                / param_dict['h'] ** 2.0,
+                Ob0=param_dict['ombh2'] / param_dict['h'] ** 2.0,
+                Tcmb0=param_dict['tcmb'],
+                m_nu=[0.0, 0.0, param_dict['mnu']] * u.eV,
+                Neff=param_dict['neff'],
+                w0=param_dict['ws'],
+                wa=param_dict['wa'],
+            )
         else:
-            cosmo = astropy.cosmology.Flatw0waCDM(H0 = param_dict['h']*100., 
-                                 Om0 = param_dict['omega_m'], 
-                                 Ob0 = param_dict['ombh2']/param_dict['h']**2., 
-                                 Tcmb0 = param_dict['tcmb'], 
-                                 m_nu = [0., 0., param_dict['mnu']] * u.eV,
-                                 Neff = param_dict['neff'], 
-                                 w0 = param_dict['ws'], 
-                                 wa = param_dict['wa'], 
-                                 )
+            cosmo = astropy.cosmology.Flatw0waCDM(
+                H0=param_dict['h'] * 100.0,
+                Om0=param_dict['omega_m'],
+                Ob0=param_dict['ombh2'] / param_dict['h'] ** 2.0,
+                Tcmb0=param_dict['tcmb'],
+                m_nu=[0.0, 0.0, param_dict['mnu']] * u.eV,
+                Neff=param_dict['neff'],
+                w0=param_dict['ws'],
+                wa=param_dict['wa'],
+            )
     return cosmo
 
-def get_distance_modulus( zarr, param_dict, baselinecosmo = 'Flatw0waCDM', use_hsq_units = True, camb_or_astropy = 'camb' ):
-    
+
+def get_distance_modulus(
+    zarr,
+    param_dict,
+    baselinecosmo='Flatw0waCDM',
+    use_hsq_units=True,
+    camb_or_astropy='camb',
+):
+
     """
     Get the distance modulus at a set of redshifts, using either CAMB or astropy.
 
@@ -516,17 +596,33 @@ def get_distance_modulus( zarr, param_dict, baselinecosmo = 'Flatw0waCDM', use_h
     assert camb_or_astropy in ['camb', 'astropy']
 
     if camb_or_astropy == 'camb':
-        pars, results = set_camb(param_dict, lmax = 10, WantTransfer = False)
-        angular_diameter_distance = np.asarray( [results.angular_diameter_distance(z) for z in zarr] )
-        distance_modulus_arr = (5 * np.log10((1 + zarr) * (1 + zarr) * angular_diameter_distance * 1e6 / 10.))
+        pars, results = set_camb(param_dict, lmax=10, WantTransfer=False)
+        angular_diameter_distance = np.asarray(
+            [results.angular_diameter_distance(z) for z in zarr]
+        )
+        distance_modulus_arr = 5 * np.log10(
+            (1 + zarr) * (1 + zarr) * angular_diameter_distance * 1e6 / 10.0
+        )
     elif camb_or_astropy == 'astropy':
-        cosmo = set_cosmo(param_dict, baselinecosmo = baselinecosmo, use_hsq_units = use_hsq_units)
-        distance_modulus_arr = np.asarray( [cosmo.distmod(z).value for z in zarr] )
-        
+        cosmo = set_cosmo(
+            param_dict, baselinecosmo=baselinecosmo, use_hsq_units=use_hsq_units
+        )
+        distance_modulus_arr = np.asarray([cosmo.distmod(z).value for z in zarr])
+
     return distance_modulus_arr
 
-def get_distance_modulus_derivatives(zarr, param_dict, params, stretch_x1arr = None, color_carr = None, stepsize_frac = 0.01, baselinecosmo = 'Flatw0waCDM', use_hsq_units = True):
-    """    
+
+def get_distance_modulus_derivatives(
+    zarr,
+    param_dict,
+    params,
+    stretch_x1arr=None,
+    color_carr=None,
+    stepsize_frac=0.01,
+    baselinecosmo='Flatw0waCDM',
+    use_hsq_units=True,
+):
+    """
     obtain derivatives of distance modules (DM) w.r.t cosmological and SNe parameters
 
     Latex str:
@@ -563,7 +659,7 @@ def get_distance_modulus_derivatives(zarr, param_dict, params, stretch_x1arr = N
     distance_modulus_deriv_dict = {}
     for zcntr, z in enumerate(zarr):
         ###print(z, end = '  ')
-        #print('Redshift = %g' %(z))
+        # print('Redshift = %g' %(z))
         distance_modulus_deriv_dict[zcntr] = {}
         for ppp in params:
             pval = param_dict[ppp]
@@ -575,32 +671,38 @@ def get_distance_modulus_derivatives(zarr, param_dict, params, stretch_x1arr = N
 
             if ppp in cosmo_params:
 
-                #run twice for finite difference method
-                param_dict_mod = copy.deepcopy( param_dict )
+                # run twice for finite difference method
+                param_dict_mod = copy.deepcopy(param_dict)
                 distance_modulus_arr = []
                 for diter in range(2):
-                    if diter == 0: #pval - step
+                    if diter == 0:  # pval - step
                         param_dict_mod[ppp] = pval - pval_step
-                    elif diter == 1: #pval + step
+                    elif diter == 1:  # pval + step
                         param_dict_mod[ppp] = pval + pval_step
 
-                    #set cosmo
-                    cosmo = set_cosmo(param_dict_mod, baselinecosmo = baselinecosmo, use_hsq_units = use_hsq_units)
+                    # set cosmo
+                    cosmo = set_cosmo(
+                        param_dict_mod,
+                        baselinecosmo=baselinecosmo,
+                        use_hsq_units=use_hsq_units,
+                    )
 
-                    #get distance modules
+                    # get distance modules
                     curr_dist_mod = cosmo.distmod(z).value
                     ##print(ppp, param_dict_mod[ppp], curr_dist_mod)
 
-                    distance_modulus_arr.append( curr_dist_mod )
+                    distance_modulus_arr.append(curr_dist_mod)
 
-                #get derivative
-                deriv_val = ( distance_modulus_arr[1] - distance_modulus_arr[0] ) / (2 * pval_step)
+                # get derivative
+                deriv_val = (distance_modulus_arr[1] - distance_modulus_arr[0]) / (
+                    2 * pval_step
+                )
             elif ppp in global_additive_bias_params:
-                deriv_val = 1.
+                deriv_val = 1.0
             elif ppp in sne_additive_bias_params:
                 if ppp == 'alpha':
                     deriv_val = stretch_x1arr[zcntr]
-                elif ppp == 'beta': #equation is negative beta
+                elif ppp == 'beta':  # equation is negative beta
                     deriv_val = -color_carr[zcntr]
 
             distance_modulus_deriv_dict[zcntr][ppp] = deriv_val
@@ -609,7 +711,14 @@ def get_distance_modulus_derivatives(zarr, param_dict, params, stretch_x1arr = N
 
     return distance_modulus_deriv_dict
 
-def set_camb(param_dict, thetastar_or_cosmomctheta_or_h = 'h', lmax = None, WantTransfer = True, z_arr_for_matter_power = None):
+
+def set_camb(
+    param_dict,
+    thetastar_or_cosmomctheta_or_h='h',
+    lmax=None,
+    WantTransfer=True,
+    z_arr_for_matter_power=None,
+):
 
     """
     Set up a CAMB cosmology from a parameter dictionary and run CAMB.
@@ -648,16 +757,25 @@ def set_camb(param_dict, thetastar_or_cosmomctheta_or_h = 'h', lmax = None, Want
 
     import camb, copy
     from camb.dark_energy import DarkEnergyPPF, DarkEnergyFluid
+
     assert thetastar_or_cosmomctheta_or_h in ['thetastar', 'cosmomc_theta', 'h']
 
     if lmax is None:
-        pars = camb.CAMBparams(max_l_tensor = param_dict['max_l_tensor'], max_eta_k_tensor = param_dict['max_eta_k_tensor'], WantTransfer = WantTransfer)
-        #setting accuracy/lmax seprately
-        pars.set_accuracy(AccuracyBoost = param_dict['AccuracyBoost'], lAccuracyBoost = param_dict['lAccuracyBoost'], lSampleBoost = param_dict['lSampleBoost'],\
-            DoLateRadTruncation = param_dict['do_late_rad_truncation'])
+        pars = camb.CAMBparams(
+            max_l_tensor=param_dict['max_l_tensor'],
+            max_eta_k_tensor=param_dict['max_eta_k_tensor'],
+            WantTransfer=WantTransfer,
+        )
+        # setting accuracy/lmax seprately
+        pars.set_accuracy(
+            AccuracyBoost=param_dict['AccuracyBoost'],
+            lAccuracyBoost=param_dict['lAccuracyBoost'],
+            lSampleBoost=param_dict['lSampleBoost'],
+            DoLateRadTruncation=param_dict['do_late_rad_truncation'],
+        )
         ###pars.set_for_lmax(int(param_dict['max_l_limit']), lens_potential_accuracy=param_dict['lens_potential_accuracy'])
     else:
-        pars = camb.CAMBparams(WantTransfer = WantTransfer)
+        pars = camb.CAMBparams(WantTransfer=WantTransfer)
         pars.set_for_lmax(int(lmax))
 
     if 'r' in param_dict:
@@ -666,56 +784,91 @@ def set_camb(param_dict, thetastar_or_cosmomctheta_or_h = 'h', lmax = None, Want
     else:
         pars.WantTensors = False
 
-    #pars.set_dark_energy(param_dict['ws'])#, wa=param_dict['wa'])
+    # pars.set_dark_energy(param_dict['ws'])#, wa=param_dict['wa'])
     pars.DarkEnergy = DarkEnergyPPF(w=param_dict['ws'], wa=param_dict['wa'])
     ###pars.InitPower.set_params(ns=param_dict['ns'], r=param_dict['r'], As = param_dict['As'])
     if thetastar_or_cosmomctheta_or_h == 'thetastar':
-        pars.set_cosmology(thetastar=param_dict['thetastar'], ombh2=param_dict['ombh2'], omch2=param_dict['omch2'], nnu = param_dict['neff'], mnu=param_dict['mnu'], \
-            omk=param_dict['omk'], tau=param_dict['tau'], YHe = param_dict['YHe'], Alens = param_dict['Alens'], \
-            num_massive_neutrinos = param_dict['num_nu_massive'])
-        #pars.set_cosmology(cosmomc_theta=param_dict['thetastar'], ombh2=param_dict['ombh2'], omch2=param_dict['omch2'], nnu = param_dict['neff'], mnu=param_dict['mnu'], omk=param_dict['omk'], tau=param_dict['tau'], YHe = param_dict['YHe'], Alens = param_dict['Alens'], num_massive_neutrinos = param_dict['num_nu_massive'])
+        pars.set_cosmology(
+            thetastar=param_dict['thetastar'],
+            ombh2=param_dict['ombh2'],
+            omch2=param_dict['omch2'],
+            nnu=param_dict['neff'],
+            mnu=param_dict['mnu'],
+            omk=param_dict['omk'],
+            tau=param_dict['tau'],
+            YHe=param_dict['YHe'],
+            Alens=param_dict['Alens'],
+            num_massive_neutrinos=param_dict['num_nu_massive'],
+        )
+        # pars.set_cosmology(cosmomc_theta=param_dict['thetastar'], ombh2=param_dict['ombh2'], omch2=param_dict['omch2'], nnu = param_dict['neff'], mnu=param_dict['mnu'], omk=param_dict['omk'], tau=param_dict['tau'], YHe = param_dict['YHe'], Alens = param_dict['Alens'], num_massive_neutrinos = param_dict['num_nu_massive'])
     elif thetastar_or_cosmomctheta_or_h == 'cosmomc_theta':
-        pars.set_cosmology(cosmomc_theta=param_dict['cosmomc_theta'], ombh2=param_dict['ombh2'], omch2=param_dict['omch2'], nnu = param_dict['neff'], mnu=param_dict['mnu'], \
-            omk=param_dict['omk'], tau=param_dict['tau'], YHe = param_dict['YHe'], Alens = param_dict['Alens'], \
-            num_massive_neutrinos = param_dict['num_nu_massive'])
-        #pars.set_cosmology(cosmomc_theta=param_dict['thetastar'], ombh2=param_dict['ombh2'], omch2=param_dict['omch2'], nnu = param_dict['neff'], mnu=param_dict['mnu'], omk=param_dict['omk'], tau=param_dict['tau'], YHe = param_dict['YHe'], Alens = param_dict['Alens'], num_massive_neutrinos = param_dict['num_nu_massive'])
+        pars.set_cosmology(
+            cosmomc_theta=param_dict['cosmomc_theta'],
+            ombh2=param_dict['ombh2'],
+            omch2=param_dict['omch2'],
+            nnu=param_dict['neff'],
+            mnu=param_dict['mnu'],
+            omk=param_dict['omk'],
+            tau=param_dict['tau'],
+            YHe=param_dict['YHe'],
+            Alens=param_dict['Alens'],
+            num_massive_neutrinos=param_dict['num_nu_massive'],
+        )
+        # pars.set_cosmology(cosmomc_theta=param_dict['thetastar'], ombh2=param_dict['ombh2'], omch2=param_dict['omch2'], nnu = param_dict['neff'], mnu=param_dict['mnu'], omk=param_dict['omk'], tau=param_dict['tau'], YHe = param_dict['YHe'], Alens = param_dict['Alens'], num_massive_neutrinos = param_dict['num_nu_massive'])
     elif thetastar_or_cosmomctheta_or_h == 'h':
-        pars.set_cosmology(H0=param_dict['h']*100., ombh2=param_dict['ombh2'], omch2=param_dict['omch2'], nnu = param_dict['neff'], mnu=param_dict['mnu'], \
-            omk=param_dict['omk'], tau=param_dict['tau'], YHe = param_dict['YHe'], Alens = param_dict['Alens'], \
-            num_massive_neutrinos = param_dict['num_nu_massive'])
-    
+        pars.set_cosmology(
+            H0=param_dict['h'] * 100.0,
+            ombh2=param_dict['ombh2'],
+            omch2=param_dict['omch2'],
+            nnu=param_dict['neff'],
+            mnu=param_dict['mnu'],
+            omk=param_dict['omk'],
+            tau=param_dict['tau'],
+            YHe=param_dict['YHe'],
+            Alens=param_dict['Alens'],
+            num_massive_neutrinos=param_dict['num_nu_massive'],
+        )
+
     if z_arr_for_matter_power is not None:
-        pars.set_matter_power(redshifts=z_arr_for_matter_power, kmax=2.0) #get sigma8
-    
-    #https://camb.readthedocs.io/en/latest/camb.html
+        pars.set_matter_power(redshifts=z_arr_for_matter_power, kmax=2.0)  # get sigma8
+
+    # https://camb.readthedocs.io/en/latest/camb.html
     if lmax is None:
-        pars.set_for_lmax(int(param_dict['max_l_limit']),\
-            lens_potential_accuracy=param_dict['lens_potential_accuracy'],\
-            max_eta_k = param_dict['max_eta_k'],\
-            )
+        pars.set_for_lmax(
+            int(param_dict['max_l_limit']),
+            lens_potential_accuracy=param_dict['lens_potential_accuracy'],
+            max_eta_k=param_dict['max_eta_k'],
+        )
 
     if 'logA' in param_dict:
         if 'As' not in param_dict:
-            param_dict['As'] = np.exp(param_dict['logA'])/1e10
+            param_dict['As'] = np.exp(param_dict['logA']) / 1e10
 
-    pars.InitPower.set_params(ns=param_dict['ns'], r=param_dict['r'], As = param_dict['As'], nrun = param_dict['nrun'])
-    
+    pars.InitPower.set_params(
+        ns=param_dict['ns'],
+        r=param_dict['r'],
+        As=param_dict['As'],
+        nrun=param_dict['nrun'],
+    )
+
     return pars
 
-def get_camb_cl(param_dict, 
-    which_spectra, 
-    raw_cl = True, 
-    thetastar_or_cosmomctheta_or_h = 'h', 
-    delta_l = 1, 
-    required_spectra = ['TT', 'EE', 'TE', 'BB', 'PP', 'Tphi', 'Ephi'], 
-    return_dl = False, 
-    lmin_dic = None, 
-    lmax_dic = None, 
-    WantTransfer = False, 
-    z_arr_for_matter_power = None, 
-    use_cobaya_based_setup = False,
-    quiet = True,
-    ):
+
+def get_camb_cl(
+    param_dict,
+    which_spectra,
+    raw_cl=True,
+    thetastar_or_cosmomctheta_or_h='h',
+    delta_l=1,
+    required_spectra=['TT', 'EE', 'TE', 'BB', 'PP', 'Tphi', 'Ephi'],
+    return_dl=False,
+    lmin_dic=None,
+    lmax_dic=None,
+    WantTransfer=False,
+    z_arr_for_matter_power=None,
+    use_cobaya_based_setup=False,
+    quiet=True,
+):
 
     """
     set CAMB cosmology and get power spectra in uK^2 units
@@ -726,7 +879,8 @@ def get_camb_cl(param_dict,
 
     if use_cobaya_based_setup:
         params_for_camb = ['ombh2', 'omch2', 'H0', 'tau', 'As', 'ns', 'mnu', 'nnu']
-        if 'H0' not in param_dict: param_dict['H0'] = param_dict['h'] * 100.
+        if 'H0' not in param_dict:
+            param_dict['H0'] = param_dict['h'] * 100.0
         fiducial_params = {}
         for ppp in params_for_camb:
             if ppp == 'nnu':
@@ -743,19 +897,21 @@ def get_camb_cl(param_dict,
         if 'nonlinear' not in param_dict:
             param_dict['nonlinear'] = None
 
-
         info_fiducial = {
             "params": fiducial_params,
             "likelihood": {"one": None},
-            #"theory": {"camb": {"extra_args": {"num_massive_neutrinos": 1}}},
-            "theory": {"camb": {"extra_args": {"num_massive_neutrinos": param_dict['num_nu_massive'], 
-                                                "halofit_version": param_dict['halofit_version'],
-                                                "HMCode_logT_AGN": param_dict['HMCode_logT_AGN'],
-                                                "neutrino_hierarchy": param_dict['neutrino_hierarchy'],
-                                                "nonlinear": param_dict['nonlinear'],
-                                                }
-                                }
-                    },
+            # "theory": {"camb": {"extra_args": {"num_massive_neutrinos": 1}}},
+            "theory": {
+                "camb": {
+                    "extra_args": {
+                        "num_massive_neutrinos": param_dict['num_nu_massive'],
+                        "halofit_version": param_dict['halofit_version'],
+                        "HMCode_logT_AGN": param_dict['HMCode_logT_AGN'],
+                        "neutrino_hierarchy": param_dict['neutrino_hierarchy'],
+                        "nonlinear": param_dict['nonlinear'],
+                    }
+                }
+            },
             ###"packages_path": packages_path,
         }
 
@@ -767,18 +923,36 @@ def get_camb_cl(param_dict,
         # (there is no cosmological likelihood doing it for us)
         l_max = int(param_dict['max_l_limit'])
         if which_spectra == 'lensed_scalar':
-            model_fiducial.add_requirements({"Cl": {"tt": l_max, "ee": l_max, "te": l_max, "pp": l_max, "bb": l_max, "tphi": l_max, "ephi": l_max}})
+            model_fiducial.add_requirements(
+                {
+                    "Cl": {
+                        "tt": l_max,
+                        "ee": l_max,
+                        "te": l_max,
+                        "pp": l_max,
+                        "bb": l_max,
+                        "tphi": l_max,
+                        "ephi": l_max,
+                    }
+                }
+            )
         elif which_spectra == 'unlensed_scalar':
-            model_fiducial.add_requirements({"Cl": {"tt": l_max, "ee": l_max, "te": l_max, "bb": l_max}})
+            model_fiducial.add_requirements(
+                {"Cl": {"tt": l_max, "ee": l_max, "te": l_max, "bb": l_max}}
+            )
 
         # Compute and extract the CMB power spectrum
         # (In muK^-2, without l(l+1)/(2pi) factor)
         # notice the empty dictionary below: all parameters are fixed
         model_fiducial.logposterior({})
         if which_spectra == 'lensed_scalar':
-            cl_cmb_specs = model_fiducial.provider.get_Cl(ell_factor=False, units="muK2")
+            cl_cmb_specs = model_fiducial.provider.get_Cl(
+                ell_factor=False, units="muK2"
+            )
         elif which_spectra == 'unlensed_scalar':
-            cl_cmb_specs = model_fiducial.provider.unlensed_Cl(ell_factor=False, units="muK2")
+            cl_cmb_specs = model_fiducial.provider.unlensed_Cl(
+                ell_factor=False, units="muK2"
+            )
 
         cl_tt = cl_cmb_specs.get("tt")
         cl_ee = cl_cmb_specs.get("ee")
@@ -789,69 +963,90 @@ def get_camb_cl(param_dict,
             cl_tphi = cl_cmb_specs.get("tphi")
             cl_ephi = cl_cmb_specs.get("ephi")
         elif which_spectra == 'unlensed_scalar':
-            cl_phiphi = np.zeros( len(cl_tt) )
-            cl_tphi = np.zeros( len(cl_tt) )
-            cl_ephi = np.zeros( len(cl_tt) )
+            cl_phiphi = np.zeros(len(cl_tt))
+            cl_tphi = np.zeros(len(cl_tt))
+            cl_ephi = np.zeros(len(cl_tt))
         els = np.arange(len(cl_tt))
         pars = None
     else:
 
         import camb
+
         param_dict['lmax'] = param_dict['max_l_limit']
-        pars = set_camb(param_dict, thetastar_or_cosmomctheta_or_h = thetastar_or_cosmomctheta_or_h, lmax = param_dict['max_l_limit'], WantTransfer = WantTransfer, z_arr_for_matter_power = z_arr_for_matter_power)
+        pars = set_camb(
+            param_dict,
+            thetastar_or_cosmomctheta_or_h=thetastar_or_cosmomctheta_or_h,
+            lmax=param_dict['max_l_limit'],
+            WantTransfer=WantTransfer,
+            z_arr_for_matter_power=z_arr_for_matter_power,
+        )
 
-        els = np.arange(param_dict['min_l_limit'], param_dict['max_l_limit']+1)
+        els = np.arange(param_dict['min_l_limit'], param_dict['max_l_limit'] + 1)
 
-        
         results = camb.get_results(pars)
 
-        #get dictionary of CAMb power spectra
-        powers = results.get_cmb_power_spectra(pars, lmax = param_dict['max_l_limit'], raw_cl = raw_cl)#, spectra = [which_spectra])#, CMb_unit=None, raw_cl=False)
+        # get dictionary of CAMb power spectra
+        powers = results.get_cmb_power_spectra(
+            pars, lmax=param_dict['max_l_limit'], raw_cl=raw_cl
+        )  # , spectra = [which_spectra])#, CMb_unit=None, raw_cl=False)
 
-        #get only the required ell range since powerspectra start from ell=0 by default
+        # get only the required ell range since powerspectra start from ell=0 by default
         for keyname in powers:
-            powers[keyname] = powers[keyname][param_dict['min_l_limit']:, :]
+            powers[keyname] = powers[keyname][param_dict['min_l_limit'] :, :]
 
-        if not raw_cl: #20200529: also valid for lensing (see https://camb.readthedocs.io/en/latest/_modules/camb/results.html#CAMbdata.get_lens_potential_cls)
-            powers[which_spectra] = powers[which_spectra] * 2 * np.pi / (els[:,None] * (els[:,None] + 1 ))
+        if (
+            not raw_cl
+        ):  # 20200529: also valid for lensing (see https://camb.readthedocs.io/en/latest/_modules/camb/results.html#CAMbdata.get_lens_potential_cls)
+            powers[which_spectra] = (
+                powers[which_spectra] * 2 * np.pi / (els[:, None] * (els[:, None] + 1))
+            )
 
-
-        #tcmb factor
+        # tcmb factor
         if pars.OutputNormalization == 1:
-            powers[which_spectra] = param_dict['tcmb']**2. *  powers[which_spectra]
+            powers[which_spectra] = param_dict['tcmb'] ** 2.0 * powers[which_spectra]
 
-        #uK
+        # uK
         powers[which_spectra] *= 1e12
         cl_tt, cl_ee, cl_bb, cl_te = powers[which_spectra].T
 
-        #lensing
+        # lensing
         cl_phiphi, cl_tphi, cl_ephi = powers['lens_potential'].T
 
     cl_dic = {}
     cl_dic['els'] = els
-    if 'TT' in required_spectra: cl_dic['TT'] = cl_tt
-    if 'EE' in required_spectra: cl_dic['EE'] = cl_ee
-    if 'BB' in required_spectra: cl_dic['BB'] = cl_bb
-    if 'TE' in required_spectra: cl_dic['TE'] = cl_te
-    if 'PP' in required_spectra: cl_dic['PP'] = cl_phiphi
-    if 'Tphi' in required_spectra: cl_dic['Tphi'] = cl_tphi
-    if 'Ephi' in required_spectra: cl_dic['Ephi'] = cl_ephi
+    if 'TT' in required_spectra:
+        cl_dic['TT'] = cl_tt
+    if 'EE' in required_spectra:
+        cl_dic['EE'] = cl_ee
+    if 'BB' in required_spectra:
+        cl_dic['BB'] = cl_bb
+    if 'TE' in required_spectra:
+        cl_dic['TE'] = cl_te
+    if 'PP' in required_spectra:
+        cl_dic['PP'] = cl_phiphi
+    if 'Tphi' in required_spectra:
+        cl_dic['Tphi'] = cl_tphi
+    if 'Ephi' in required_spectra:
+        cl_dic['Ephi'] = cl_ephi
 
     return pars, cl_dic
 
-def get_camb_cl_and_derivatives(params, param_dict, 
-    param_steps_dict = None, 
-    stepsize_frac = 0.01, 
-    raw_cl = True, 
-    which_spectra = 'lensed_scalar', 
-    delta_l = 1., 
-    thetastar_or_cosmomctheta_or_h = 'h', 
-    get_derivatives = True,
-    required_spectra = ['TT', 'EE', 'TE', 'BB', 'PP', 'Tphi', 'Ephi'], 
-    return_dl = False, 
-    use_cobaya_based_setup = False, 
-    quiet = True, 
-    ):
+
+def get_camb_cl_and_derivatives(
+    params,
+    param_dict,
+    param_steps_dict=None,
+    stepsize_frac=0.01,
+    raw_cl=True,
+    which_spectra='lensed_scalar',
+    delta_l=1.0,
+    thetastar_or_cosmomctheta_or_h='h',
+    get_derivatives=True,
+    required_spectra=['TT', 'EE', 'TE', 'BB', 'PP', 'Tphi', 'Ephi'],
+    return_dl=False,
+    use_cobaya_based_setup=False,
+    quiet=True,
+):
 
     """
     Get CMB power spectra from CAMB, and optionally their derivatives with respect to parameters.
@@ -911,63 +1106,106 @@ def get_camb_cl_and_derivatives(params, param_dict,
 
     import copy
 
-    #derived parameters that must be recomputed when their parent parameter is stepped
+    # derived parameters that must be recomputed when their parent parameter is stepped
     derived_param_dic = {'h': 'H0', 'logA': 'As'}
 
-    #clean copy of the fiducial parameters, before get_camb_cl() adds keys to it in place
-    param_dict_fid = copy.deepcopy( param_dict )
+    # clean copy of the fiducial parameters, before get_camb_cl() adds keys to it in place
+    param_dict_fid = copy.deepcopy(param_dict)
 
-    #Fiducial Cl
+    # Fiducial Cl
     if not quiet:
-        print('\nGet fiducial CAMB power spectra. Spectra = %s' %(which_spectra))
-    pars, cl_dic = get_camb_cl(copy.deepcopy( param_dict_fid ), which_spectra, thetastar_or_cosmomctheta_or_h = thetastar_or_cosmomctheta_or_h, delta_l = delta_l, required_spectra = required_spectra, raw_cl = raw_cl, return_dl = return_dl, use_cobaya_based_setup = use_cobaya_based_setup, quiet = quiet)
+        print('\nGet fiducial CAMB power spectra. Spectra = %s' % (which_spectra))
+    pars, cl_dic = get_camb_cl(
+        copy.deepcopy(param_dict_fid),
+        which_spectra,
+        thetastar_or_cosmomctheta_or_h=thetastar_or_cosmomctheta_or_h,
+        delta_l=delta_l,
+        required_spectra=required_spectra,
+        raw_cl=raw_cl,
+        return_dl=return_dl,
+        use_cobaya_based_setup=use_cobaya_based_setup,
+        quiet=quiet,
+    )
 
     cl_deriv_dic = None
-    if get_derivatives: #derivatives
+    if get_derivatives:  # derivatives
         if not quiet:
-            print('\nGet derivatives of CAMB power spectra. Spectra = %s' %(which_spectra))
+            print(
+                '\nGet derivatives of CAMB power spectra. Spectra = %s'
+                % (which_spectra)
+            )
         cl_deriv_dic = {}
         for ppp in sorted(params):
 
-            if not quiet: print('\tparam for derivative = %s' %(ppp))
+            if not quiet:
+                print('\tparam for derivative = %s' % (ppp))
 
-            #step size
+            # step size
             pval = param_dict_fid[ppp]
             if param_steps_dict is not None:
                 pval_step = param_steps_dict[ppp]
             else:
-                if pval == 0: #if the param's fiducial value is zero
+                if pval == 0:  # if the param's fiducial value is zero
                     pval_step = stepsize_frac
                 else:
                     pval_step = pval * stepsize_frac
             pval_low = pval - pval_step
             pval_high = pval + pval_step
 
-            #modify param values
-            param_dict_low = copy.deepcopy( param_dict_fid )
-            param_dict_high = copy.deepcopy( param_dict_fid )
+            # modify param values
+            param_dict_low = copy.deepcopy(param_dict_fid)
+            param_dict_high = copy.deepcopy(param_dict_fid)
             param_dict_low[ppp] = pval_low
             param_dict_high[ppp] = pval_high
 
-            #remove derived parameters so they are recomputed from the stepped parameter
+            # remove derived parameters so they are recomputed from the stepped parameter
             if ppp in derived_param_dic:
-                param_dict_low.pop( derived_param_dic[ppp], None )
-                param_dict_high.pop( derived_param_dic[ppp], None )
+                param_dict_low.pop(derived_param_dic[ppp], None)
+                param_dict_high.pop(derived_param_dic[ppp], None)
 
-            if not quiet: print('\t\tvalues: fid=%g, low=%g, high=%g, step=%g' %(pval, pval_low, pval_high, pval_step))
+            if not quiet:
+                print(
+                    '\t\tvalues: fid=%g, low=%g, high=%g, step=%g'
+                    % (pval, pval_low, pval_high, pval_step)
+                )
 
-            dummypars, cl_mod_dic_low = get_camb_cl(param_dict_low, which_spectra, thetastar_or_cosmomctheta_or_h = thetastar_or_cosmomctheta_or_h, delta_l = delta_l, required_spectra = required_spectra, raw_cl = raw_cl, return_dl = return_dl, use_cobaya_based_setup = use_cobaya_based_setup, quiet = quiet)
-            dummypars, cl_mod_dic_high = get_camb_cl(param_dict_high, which_spectra, thetastar_or_cosmomctheta_or_h = thetastar_or_cosmomctheta_or_h, delta_l = delta_l, required_spectra = required_spectra, raw_cl = raw_cl, return_dl = return_dl, use_cobaya_based_setup = use_cobaya_based_setup, quiet = quiet)
+            dummypars, cl_mod_dic_low = get_camb_cl(
+                param_dict_low,
+                which_spectra,
+                thetastar_or_cosmomctheta_or_h=thetastar_or_cosmomctheta_or_h,
+                delta_l=delta_l,
+                required_spectra=required_spectra,
+                raw_cl=raw_cl,
+                return_dl=return_dl,
+                use_cobaya_based_setup=use_cobaya_based_setup,
+                quiet=quiet,
+            )
+            dummypars, cl_mod_dic_high = get_camb_cl(
+                param_dict_high,
+                which_spectra,
+                thetastar_or_cosmomctheta_or_h=thetastar_or_cosmomctheta_or_h,
+                delta_l=delta_l,
+                required_spectra=required_spectra,
+                raw_cl=raw_cl,
+                return_dl=return_dl,
+                use_cobaya_based_setup=use_cobaya_based_setup,
+                quiet=quiet,
+            )
 
             cl_deriv_dic[ppp] = {}
-            for XX in cl_dic: #loop over TT, EE, BB, TE, and lensing
-                if XX == 'els': continue
-                cl_deriv_dic[ppp][XX] = (cl_mod_dic_high[XX] - cl_mod_dic_low[XX]) / (2*pval_step)
+            for XX in cl_dic:  # loop over TT, EE, BB, TE, and lensing
+                if XX == 'els':
+                    continue
+                cl_deriv_dic[ppp][XX] = (cl_mod_dic_high[XX] - cl_mod_dic_low[XX]) / (
+                    2 * pval_step
+                )
 
     return pars, cl_dic, cl_deriv_dic
 
 
-def get_sne_distance_modulus_fisher(params, covariance, zarr, distance_modulus_deriv_dict, cov_inv = None):
+def get_sne_distance_modulus_fisher(
+    params, covariance, zarr, distance_modulus_deriv_dict, cov_inv=None
+):
 
     """
     Get the Fisher matrix for a set of supernova distance moduli.
@@ -998,30 +1236,36 @@ def get_sne_distance_modulus_fisher(params, covariance, zarr, distance_modulus_d
     """
 
     npar = len(params)
-    F = np.zeros([npar,npar])
+    F = np.zeros([npar, npar])
 
     if cov_inv is None:
         cov_inv = sc.linalg.pinv(covariance)
 
     param_combinations = []
-    for pcnt,p in enumerate(params):
-        for pcnt2,p2 in enumerate(params):
-            param_combinations.append([p,p2, pcnt, pcnt2])
+    for pcnt, p in enumerate(params):
+        for pcnt2, p2 in enumerate(params):
+            param_combinations.append([p, p2, pcnt, pcnt2])
 
+    for (p1, p2, pcnt1, pcnt2) in param_combinations:
 
-    for (p1,p2, pcnt1, pcnt2) in param_combinations:
+        if pcnt2 < pcnt1:
+            continue
 
-        if pcnt2<pcnt1:continue
+        der1 = np.asarray(
+            [distance_modulus_deriv_dict[zcntr][p1] for zcntr, z in enumerate(zarr)]
+        )
+        der2 = np.asarray(
+            [distance_modulus_deriv_dict[zcntr][p2] for zcntr, z in enumerate(zarr)]
+        )
 
-        der1 = np.asarray( [distance_modulus_deriv_dict[zcntr][p1] for zcntr, z in enumerate( zarr )] )
-        der2 = np.asarray( [distance_modulus_deriv_dict[zcntr][p2] for zcntr, z in enumerate( zarr )] )
+        curr_val = der1 @ (cov_inv @ der2)
 
-        curr_val = der1 @ ( cov_inv @ der2 )
+        F[pcnt2, pcnt1] += curr_val
+        if pcnt1 != pcnt2:
+            F[pcnt1, pcnt2] += curr_val
 
-        F[pcnt2,pcnt1] += curr_val
-        if pcnt1 != pcnt2: F[pcnt1,pcnt2] += curr_val
+    return F
 
-    return F 
 
 def get_fisher(ell, params, deriv_vector_dic, full_cov_mat_dic):
 
@@ -1057,34 +1301,38 @@ def get_fisher(ell, params, deriv_vector_dic, full_cov_mat_dic):
     """
 
     npar = len(params)
-    fisher_mat = np.zeros([npar,npar])
+    fisher_mat = np.zeros([npar, npar])
 
     param_combinations = []
-    for pcnt,p in enumerate(params):
-        for pcnt2,p2 in enumerate(params):
-            param_combinations.append([p,p2, pcnt, pcnt2])
+    for pcnt, p in enumerate(params):
+        for pcnt2, p2 in enumerate(params):
+            param_combinations.append([p, p2, pcnt, pcnt2])
 
-    for lcntr, l in enumerate( ell ):
+    for lcntr, l in enumerate(ell):
 
         curr_cov = full_cov_mat_dic['cov_mat_dic'][lcntr]
-        if np.sum( curr_cov ) == 0.: continue
+        if np.sum(curr_cov) == 0.0:
+            continue
         curr_inv_cov = np.linalg.inv(curr_cov)
 
-        for (p,p2, pcnt, pcnt2) in param_combinations:
+        for (p, p2, pcnt, pcnt2) in param_combinations:
 
             curr_deriv_vector1 = []
             curr_deriv_vector2 = []
             for curr_obs in full_cov_mat_dic['obs_arr']:
-                curr_deriv_vector1.append( deriv_vector_dic[p][curr_obs][lcntr] )
-                curr_deriv_vector2.append( deriv_vector_dic[p2][curr_obs][lcntr] )
+                curr_deriv_vector1.append(deriv_vector_dic[p][curr_obs][lcntr])
+                curr_deriv_vector2.append(deriv_vector_dic[p2][curr_obs][lcntr])
 
-            curr_val = np.dot(curr_deriv_vector1, np.dot( curr_inv_cov, curr_deriv_vector2 ))
+            curr_val = np.dot(
+                curr_deriv_vector1, np.dot(curr_inv_cov, curr_deriv_vector2)
+            )
 
-            fisher_mat[pcnt2,pcnt] += curr_val            
+            fisher_mat[pcnt2, pcnt] += curr_val
 
     return fisher_mat
 
-def get_obs_vec_id(obs1, obs2, obsvecsplitter = '', data_vector_dic = None):
+
+def get_obs_vec_id(obs1, obs2, obsvecsplitter='', data_vector_dic=None):
     """
     Get the name of the spectrum formed by two observables.
 
@@ -1109,14 +1357,17 @@ def get_obs_vec_id(obs1, obs2, obsvecsplitter = '', data_vector_dic = None):
     get_obs_cov_mat: uses this to find the spectra entering each covariance element.
     """
 
-    obsvecname = '%s%s%s' %(obs1, obsvecsplitter, obs2)
-    obsvecname_rev = '%s%s%s' %(obs2, obsvecsplitter, obs1)
+    obsvecname = '%s%s%s' % (obs1, obsvecsplitter, obs2)
+    obsvecname_rev = '%s%s%s' % (obs2, obsvecsplitter, obs1)
     if data_vector_dic is not None:
-        if obsvecname not in data_vector_dic: 
+        if obsvecname not in data_vector_dic:
             obsvecname = obsvecname_rev
     return obsvecname
 
-def get_obs_cov_mat(ell, data_vector_dic, fsky_dic, noise_vector_dic = None, obs_arr = None):
+
+def get_obs_cov_mat(
+    ell, data_vector_dic, fsky_dic, noise_vector_dic=None, obs_arr=None
+):
 
     """
     Get the Gaussian covariance matrix of a set of auto- and cross-spectra at each multipole.
@@ -1158,36 +1409,44 @@ def get_obs_cov_mat(ell, data_vector_dic, fsky_dic, noise_vector_dic = None, obs
     get_knox_errors: Knox errors for a single spectrum.
     """
 
-    if obs_arr is None: 
-        tmp_obs_combs_arr = list( data_vector_dic.keys() )
+    if obs_arr is None:
+        tmp_obs_combs_arr = list(data_vector_dic.keys())
         data_arr = np.unique([list(oo) for oo in tmp_obs_combs_arr])
-        obs_arr = np.unique( [('%s%s' %(obs1, obs2)) for cntr1, obs1 in enumerate(data_arr) for cntr2, obs2 in enumerate(data_arr) if cntr1<=cntr2] )
+        obs_arr = np.unique(
+            [
+                ('%s%s' % (obs1, obs2))
+                for cntr1, obs1 in enumerate(data_arr)
+                for cntr2, obs2 in enumerate(data_arr)
+                if cntr1 <= cntr2
+            ]
+        )
 
-    if noise_vector_dic is None: noise_vector_dic = {}        
+    if noise_vector_dic is None:
+        noise_vector_dic = {}
 
     cov_mat_ndim = len(obs_arr)
     full_cov_mat_dic = {}
     full_cov_mat_dic['obs_arr'] = obs_arr
     full_cov_mat_dic['cov_mat_dic'] = {}
-    for elcntr, elval in enumerate( ell ):
-        full_cov_mat = np.zeros( (cov_mat_ndim, cov_mat_ndim) )
+    for elcntr, elval in enumerate(ell):
+        full_cov_mat = np.zeros((cov_mat_ndim, cov_mat_ndim))
         ##print(full_cov_mat); sys.exit()
 
-        for cntr1, xy in enumerate( obs_arr ):
-            for cntr2, wz in enumerate( obs_arr ):
+        for cntr1, xy in enumerate(obs_arr):
+            for cntr2, wz in enumerate(obs_arr):
                 ##print(xy, wz); sys.exit()
                 i, j = A, B = xy
                 k, l = C, D = wz
 
-                obsvec_AB = get_obs_vec_id(A, B, data_vector_dic = data_vector_dic)
-                obsvec_CD = get_obs_vec_id(C, D, data_vector_dic = data_vector_dic)
-                obsvec_AC = get_obs_vec_id(A, C, data_vector_dic = data_vector_dic)
-                obsvec_BD = get_obs_vec_id(B, D, data_vector_dic = data_vector_dic)
-                obsvec_AD = get_obs_vec_id(A, D, data_vector_dic = data_vector_dic)
-                obsvec_BC = get_obs_vec_id(B, C, data_vector_dic = data_vector_dic)
+                obsvec_AB = get_obs_vec_id(A, B, data_vector_dic=data_vector_dic)
+                obsvec_CD = get_obs_vec_id(C, D, data_vector_dic=data_vector_dic)
+                obsvec_AC = get_obs_vec_id(A, C, data_vector_dic=data_vector_dic)
+                obsvec_BD = get_obs_vec_id(B, D, data_vector_dic=data_vector_dic)
+                obsvec_AD = get_obs_vec_id(A, D, data_vector_dic=data_vector_dic)
+                obsvec_BC = get_obs_vec_id(B, C, data_vector_dic=data_vector_dic)
 
                 ##print(A, B, C, D, obsvec_AB, obsvec_CD, obsvec_AC, obsvec_BD, obsvec_AD, obsvec_BC); sys.exit()
-                
+
                 curr_data_val1 = data_vector_dic[obsvec_AC][elcntr]
                 if A == C and obsvec_AC in noise_vector_dic:
                     curr_data_val1 += noise_vector_dic[obsvec_AC][elcntr]
@@ -1195,20 +1454,22 @@ def get_obs_cov_mat(ell, data_vector_dic, fsky_dic, noise_vector_dic = None, obs
                 curr_data_val2 = data_vector_dic[obsvec_BD][elcntr]
                 if B == D and obsvec_BD in noise_vector_dic:
                     curr_data_val2 += noise_vector_dic[obsvec_BD][elcntr]
-                
+
                 curr_data_val3 = data_vector_dic[obsvec_AD][elcntr]
                 if A == D and obsvec_AD in noise_vector_dic:
                     curr_data_val3 += noise_vector_dic[obsvec_AD][elcntr]
-                
+
                 curr_data_val4 = data_vector_dic[obsvec_BC][elcntr]
                 if B == C and obsvec_BC in noise_vector_dic:
                     curr_data_val4 += noise_vector_dic[obsvec_BC][elcntr]
 
-                curr_fskyval = np.sqrt( fsky_dic[obsvec_AB] * fsky_dic[obsvec_CD] )
+                curr_fskyval = np.sqrt(fsky_dic[obsvec_AB] * fsky_dic[obsvec_CD])
 
-                full_cov_mat[cntr1, cntr2] = (curr_data_val1 * curr_data_val2 + curr_data_val3 * curr_data_val4) / curr_fskyval
+                full_cov_mat[cntr1, cntr2] = (
+                    curr_data_val1 * curr_data_val2 + curr_data_val3 * curr_data_val4
+                ) / curr_fskyval
 
-        full_cov_mat = full_cov_mat * ( 1 / (2 * elval + 1) )
+        full_cov_mat = full_cov_mat * (1 / (2 * elval + 1))
         full_cov_mat_dic['cov_mat_dic'][elcntr] = full_cov_mat
 
     return full_cov_mat_dic

@@ -23,6 +23,12 @@ extensions = [
     'sphinx.ext.napoleon'           # For auto-doc configuration
 ]
 
+# The docs build only needs to import fisher_tools, not run it, so the scientific
+# packages are mocked instead of installed.
+autodoc_mock_imports = ['numpy', 'scipy', 'pandas', 'astropy', 'pylab', 'matplotlib',
+                        'healpy', 'camb', 'cobaya']
+autodoc_member_order = 'bysource'
+
 napoleon_google_docstring = False   # Turn off googledoc strings
 napoleon_numpy_docstring = True     # Turn on numpydoc strings
 napoleon_use_ivar = True         # For maths symbology

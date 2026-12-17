@@ -1,0 +1,687 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FisherCorner package &mdash; Pipeline for Fisher forecasting  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="FisherCorner documentation" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Pipeline for Fisher forecasting
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">FisherCorner package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-fisher_tools">fisher_tools module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_param_dict"><code class="docutils literal notranslate"><span class="pre">get_param_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_nl"><code class="docutils literal notranslate"><span class="pre">get_nl()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.fix_params"><code class="docutils literal notranslate"><span class="pre">fix_params()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.add_prior"><code class="docutils literal notranslate"><span class="pre">add_prior()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.combine_fisher"><code class="docutils literal notranslate"><span class="pre">combine_fisher()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_knox_errors_parent"><code class="docutils literal notranslate"><span class="pre">get_knox_errors_parent()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_knox_errors"><code class="docutils literal notranslate"><span class="pre">get_knox_errors()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_sigma_of_a_parameter"><code class="docutils literal notranslate"><span class="pre">get_sigma_of_a_parameter()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.set_cosmo"><code class="docutils literal notranslate"><span class="pre">set_cosmo()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_distance_modulus"><code class="docutils literal notranslate"><span class="pre">get_distance_modulus()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_distance_modulus_derivatives"><code class="docutils literal notranslate"><span class="pre">get_distance_modulus_derivatives()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.set_camb"><code class="docutils literal notranslate"><span class="pre">set_camb()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_camb_cl"><code class="docutils literal notranslate"><span class="pre">get_camb_cl()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_camb_cl_and_derivatives"><code class="docutils literal notranslate"><span class="pre">get_camb_cl_and_derivatives()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_sne_distance_modulus_fisher"><code class="docutils literal notranslate"><span class="pre">get_sne_distance_modulus_fisher()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_fisher"><code class="docutils literal notranslate"><span class="pre">get_fisher()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_obs_vec_id"><code class="docutils literal notranslate"><span class="pre">get_obs_vec_id()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fisher_tools.get_obs_cov_mat"><code class="docutils literal notranslate"><span class="pre">get_obs_cov_mat()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Pipeline for Fisher forecasting</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">FisherCorner package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/FisherCorner.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="fishercorner-package">
+<h1>FisherCorner package<a class="headerlink" href="#fishercorner-package" title="Link to this heading"></a></h1>
+<section id="module-fisher_tools">
+<span id="fisher-tools-module"></span><h2>fisher_tools module<a class="headerlink" href="#module-fisher_tools" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_param_dict">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_param_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paramfile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_param_dict" title="Link to this definition"></a></dt>
+<dd><p>Read input params file and store in a dict.</p>
+<p>Parameters:
+paramfile: paramfile to be read.</p>
+<p>Returns:
+param_dict: dictionary with parameter values</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_nl">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_nl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">els</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rms_map_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rms_map_P</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fwhm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_nl" title="Link to this definition"></a></dt>
+<dd><p>compute Nl - white noise + beam</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.fix_params">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">fix_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">F_mat</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fix_params</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.fix_params" title="Link to this definition"></a></dt>
+<dd><p>Fix parameters in a Fisher matrix by removing their rows and columns.</p>
+<p>Fixing a parameter is equivalent to assuming it is known perfectly
+(an infinitely tight prior), so its row and column are dropped before
+the Fisher matrix is inverted.</p>
+<p>Parameters:
+F_mat: 2D array (nparams x nparams) - input Fisher matrix.
+param_names: list - parameter names, in the same order as the rows/columns of F_mat.
+fix_params: list - names of the parameters to fix (remove).</p>
+<blockquote>
+<div><p>Names not present in param_names will be ignored.</p>
+</div></blockquote>
+<p>Returns:
+F_mat_refined: 2D array (nfree x nfree) - Fisher matrix with the fixed parameters removed.
+param_names_refined: list - names of the remaining (free) parameters, in matrix order.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.add_prior">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">add_prior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">F_mat</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_dic</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.add_prior" title="Link to this definition"></a></dt>
+<dd><p>Add Gaussian priors on individual parameters to a Fisher matrix.</p>
+<p>For each parameter p with prior width sigma_p, 1 / sigma_p^2 is added to the
+diagonal element F[p, p]. Priors are assumed to be independent (no correlations
+between parameters are added).</p>
+<p>Parameters:
+F_mat: 2D array (nparams x nparams) - Fisher matrix. Modified in place.
+param_names: list - parameter names, in the same order as the rows/columns of F_mat.
+prior_dic: dict - prior widths, keyed by parameter name: {param_name: sigma}.</p>
+<blockquote>
+<div><p>Values are 1-sigma widths (not variances). Parameters not in param_names are ignored.</p>
+</div></blockquote>
+<p>Returns:
+F_mat: 2D array (nparams x nparams) - Fisher matrix with the priors added</p>
+<blockquote>
+<div><p>(the same array as the input).</p>
+</div></blockquote>
+<p>See also:
+get_sigma_of_a_parameter: adds priors (via prior_dic) before extracting parameter errors.
+fix_params: removes parameters entirely (equivalent to an infinitely tight prior).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.combine_fisher">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">combine_fisher</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">F_mat_arr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_names_arr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">small_diag_element</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_names_diff_dic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'a_s':</span> <span class="pre">'As',</span> <span class="pre">'n_s':</span> <span class="pre">'ns',</span> <span class="pre">'omega_b_h2':</span> <span class="pre">'ombh2',</span> <span class="pre">'omega_c_h2':</span> <span class="pre">'omch2',</span> <span class="pre">'w_0':</span> <span class="pre">'ws',</span> <span class="pre">'w_a':</span> <span class="pre">'wa'}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.combine_fisher" title="Link to this definition"></a></dt>
+<dd><p>Combine Fisher matrices that may have different parameter sets.</p>
+<p>Parameter names are first converted to a common convention
+(e.g. ‘n_s’ -&gt; ‘ns’, ‘omega_c_h2’ -&gt; ‘omch2’, ‘w_0’ -&gt; ‘ws’), so the same
+parameter can be matched across matrices. The Fisher matrices are then summed
+over the union of all parameters, which assumes the probes are independent.</p>
+<p>Parameters:
+F_mat_arr: list of 2D arrays - Fisher matrices to combine.
+param_names_arr: list of lists - parameter names for each Fisher matrix, in matrix order.
+small_diag_element: float - small value added to the diagonal of each expanded</p>
+<blockquote>
+<div><p>(per-probe) Fisher matrix, so that parameters a probe does not constrain
+don’t make it singular. Set to None to skip. Default: 1e-3.
+Not added to the combined matrix.</p>
+</div></blockquote>
+<p>param_names_diff_dic: dictionary containing some param mapping.</p>
+<p>Returns:
+combined_F_mat: 2D array (nparams x nparams) - sum of all the Fisher matrices.
+combined_param_names: array - union of all parameter names (sorted alphabetically,</p>
+<blockquote>
+<div><p>via np.unique), in combined-matrix order.</p>
+</div></blockquote>
+<dl class="simple">
+<dt>F_mat_mod_arr: list of 2D arrays - each input Fisher matrix expanded to the combined</dt><dd><p>parameter set (with small_diag_element on the diagonal), in the same order as
+combined_param_names.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_knox_errors_parent">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_knox_errors_parent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">els</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cl_dic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nl11_dic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fsky</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nl22_dic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nl12_dic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_el</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_knox_errors_parent" title="Link to this definition"></a></dt>
+<dd><p>Get Knox errors for every spectrum in a dictionary of power spectra.</p>
+<p>For each of ‘TT’, ‘EE’, ‘TE’, ‘BB’, ‘PP’ found in cl_dic, the matching noise is
+added to the signal and passed to get_knox_errors(). Noise used for each spectrum:</p>
+<blockquote>
+<div><p>TT -&gt; nl[‘TT’];  EE and BB -&gt; nl[‘EE’];  PP -&gt; nl11[‘PP’].
+TE -&gt; full Knox error using the TT and EE spectra (signal + noise):</p>
+<blockquote>
+<div><dl class="simple">
+<dt>Delta C_l^TE = sqrt( 1 / ((2l + 1) * fsky * delta_el) )</dt><dd><ul class="simple">
+<li><p>sqrt( (C_l^TE)^2 + (C_l^TT + N_l^TT) * (C_l^EE + N_l^EE) )</p></li>
+</ul>
+</dd>
+</dl>
+<p>T and E noise are assumed uncorrelated (N_l^TE = 0). For two maps, the
+temperature of map 1 is paired with the polarisation of map 2.</p>
+</div></blockquote>
+</div></blockquote>
+<p>For PP with two maps, the second map’s noise and the cross-noise are set to zero.
+Any other keys in cl_dic (e.g. ‘els’, ‘Tphi’, ‘Ephi’) are skipped.</p>
+<p>Parameters:
+els: array - multipoles.
+cl_dic: dict - signal power spectra, keyed by spectrum (‘TT’, ‘EE’, …).</p>
+<blockquote>
+<div><p>Must contain ‘TT’ and ‘EE’ if ‘TE’ is present.</p>
+</div></blockquote>
+<p>nl11_dic: dict - noise power spectra of the first map, keyed by ‘TT’, ‘EE’, ‘PP’.
+fsky: float - observed sky fraction.
+nl22_dic: dict - noise power spectra of the second map, for cross-spectra.</p>
+<blockquote>
+<div><p>Default: None (auto-spectra only).</p>
+</div></blockquote>
+<dl class="simple">
+<dt>nl12_dic: dict - noise cross-spectra of the two maps. Must be given if nl22_dic is.</dt><dd><p>Default: None.</p>
+</dd>
+</dl>
+<p>delta_el: float - multipole bin width. Default: None (taken from the spacing of els).</p>
+<p>Returns:
+delta_cl_dic: dict - 1-sigma Knox error at each multipole, with the same spectrum keys.</p>
+<p>See also:
+get_knox_errors: computes the Knox error for a single spectrum.
+get_camb_cl: returns cl_dic in the format expected here.
+get_cmb_fisher: takes delta_cl_dic as input to build the CMB Fisher matrix.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_knox_errors">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_knox_errors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">els</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cl11</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fsky</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cl22</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cl12</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_el</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_knox_errors" title="Link to this definition"></a></dt>
+<dd><p>Get Knox (Gaussian) errors on binned power spectra.</p>
+<dl class="simple">
+<dt>For an auto-spectrum:</dt><dd><p>Delta C_l = sqrt( 2 / ((2l + 1) * fsky * delta_el) ) * C_l^{tot}</p>
+</dd>
+<dt>For a cross-spectrum of maps 1 and 2:</dt><dd><p>Delta C_l = sqrt( 1 / ((2l + 1) * fsky * delta_el) ) * sqrt( (C_l^{12})^2 + C_l^{11} C_l^{22} )</p>
+</dd>
+</dl>
+<p>Parameters:
+els: array - multipoles (bin centres).
+cl11: array - signal + noise power spectrum of the first map.
+fsky: float - observed sky fraction.
+cl22: array - signal + noise power spectrum of the second map.</p>
+<blockquote>
+<div><p>Only needed for cross-spectra. Default: None (auto-spectrum).</p>
+</div></blockquote>
+<dl class="simple">
+<dt>cl12: array - signal + noise cross-spectrum of the two maps.</dt><dd><p>Only needed for cross-spectra. Default: None (auto-spectrum).</p>
+</dd>
+<dt>delta_el: float - multipole bin width.</dt><dd><p>Default: None, which uses the spacing of the first two elements of els.</p>
+</dd>
+</dl>
+<p>Returns:
+cl_knox_err: array - 1-sigma error on C_l at each multipole, in the same units as the input spectra.</p>
+<blockquote>
+<div><p>Any NaN or inf values are set to 0.</p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_sigma_of_a_parameter">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_sigma_of_a_parameter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">F_mat</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">desired_param_arr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_dic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fix_params_arr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_sigma_of_a_parameter" title="Link to this definition"></a></dt>
+<dd><p>Get the marginalised 1-sigma errors on parameters from a Fisher matrix.</p>
+<p>Optionally adds Gaussian priors and fixes parameters first, then inverts the Fisher
+matrix to get the parameter covariance. The error on parameter p is</p>
+<blockquote>
+<div><p>sigma(p) = sqrt( (F^{-1})_{pp} ),</p>
+</div></blockquote>
+<p>i.e. marginalised over all other (free) parameters.</p>
+<p>Parameters:
+F_mat: 2D array (nparams x nparams) - Fisher matrix. Not modified (a copy is used).
+param_names: list - parameter names, in the same order as the rows/columns of F_mat.
+desired_param_arr: list - parameters for which to return sigma. Each must be in</p>
+<blockquote>
+<div><p>param_names and not in fix_params_arr.</p>
+</div></blockquote>
+<dl class="simple">
+<dt>prior_dic: dict - Gaussian prior widths, keyed by parameter name: {param_name: sigma}.</dt><dd><p>Default: None (no priors).</p>
+</dd>
+</dl>
+<p>fix_params_arr: list - parameters to fix (remove) before inverting. Default: None.</p>
+<p>Returns:
+sigma_vals: dict - marginalised 1-sigma error for each parameter in desired_param_arr.</p>
+<blockquote>
+<div><p>If F_mat is all zeros, every sigma is set to 0.</p>
+</div></blockquote>
+<p>See also:
+add_prior: adds the Gaussian priors.
+fix_params: removes the fixed parameters.
+combine_fisher: combines Fisher matrices before calling this.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.set_cosmo">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">set_cosmo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">param_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">baselinecosmo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Flatw0waCDM'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_hsq_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.set_cosmo" title="Link to this definition"></a></dt>
+<dd><p>Set up an astropy cosmology object from a parameter dictionary.</p>
+<p>Parameters:
+param_dict: dict containing the parameter values;</p>
+<blockquote>
+<div><p>Required keys: ‘h’ (or ‘H0’), ‘ombh2’, ‘tcmb’, ‘mnu’, ‘neff’;
+Use ‘omch2’ if use_hsq_units is True, otherwise use ‘omega_m’;
+Use ‘ws’ for FlatwCDM;
+and Use ‘ws’ and ‘wa’ for Flatw0waCDM.
+Note: if ‘H0’ is present, param_dict[‘h’] = H0/100 is set in place.</p>
+</div></blockquote>
+<dl class="simple">
+<dt>baselinecosmo: str - baseline cosmology: ‘FlatLambdaCDM’, ‘FlatwCDM’ or ‘Flatw0waCDM’.</dt><dd><p>Default: ‘Flatw0waCDM’. FlatwCDM is built as Flatw0waCDM with wa fixed at 0.</p>
+</dd>
+<dt>use_hsq_units: bool - if True, the matter density is taken from ‘omch2’ (physical</dt><dd><p>density, Om0 = (omch2+ombh2) / h^2). If False, it is taken directly from ‘omega_m’.
+Default: True.</p>
+</dd>
+</dl>
+<p>Returns:
+cosmo: astropy.cosmology object - flat cosmology with one massive neutrino of mass ‘mnu’ (eV).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_distance_modulus">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_distance_modulus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zarr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">baselinecosmo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Flatw0waCDM'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_hsq_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">camb_or_astropy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'camb'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_distance_modulus" title="Link to this definition"></a></dt>
+<dd><p>Get the distance modulus at a set of redshifts, using either CAMB or astropy.</p>
+<dl class="simple">
+<dt>The distance modulus is</dt><dd><p>mu(z) = 5 * log10( D_L(z) / 10 pc ),  with  D_L(z) = (1 + z)^2 * D_A(z).</p>
+</dd>
+</dl>
+<p>Parameters:
+zarr: array - redshifts at which to compute the distance modulus.</p>
+<blockquote>
+<div><p>Must be a numpy array (not a list) for camb_or_astropy = ‘camb’.</p>
+</div></blockquote>
+<dl class="simple">
+<dt>param_dict: dict - parameter values.</dt><dd><p>For ‘camb’: all keys needed by set_camb() (e.g. ‘h’, ‘ombh2’, ‘omch2’, ‘ws’, ‘wa’,
+‘mnu’, ‘neff’, ‘omk’, ‘tau’, ‘As’, ‘ns’, ‘r’, ‘nrun’, ‘YHe’, ‘Alens’, ‘num_nu_massive’).
+For ‘astropy’: the keys needed by set_cosmo().</p>
+</dd>
+<dt>baselinecosmo: str - baseline cosmology for astropy: ‘FlatLambdaCDM’, ‘FlatwCDM’ or</dt><dd><p>‘Flatw0waCDM’. Only used if camb_or_astropy = ‘astropy’. Default: ‘Flatw0waCDM’.</p>
+</dd>
+<dt>use_hsq_units: bool - passed to set_cosmo(): take the matter density from physical</dt><dd><p>densities (True) or from ‘omega_m’ (False). Only used if camb_or_astropy = ‘astropy’.
+Default: True.</p>
+</dd>
+<dt>camb_or_astropy: str - ‘camb’ to use CAMB’s angular diameter distance (dark energy via</dt><dd><p>the PPF w0-wa model; curvature from ‘omk’), or ‘astropy’ to use cosmo.distmod
+(always flat). Default: ‘camb’.
+Must be either [‘camb’, ‘astropy’]</p>
+</dd>
+</dl>
+<p>Returns:
+distance_modulus_arr: array - distance modulus (mag) at each redshift in zarr.</p>
+<p>See also:
+set_camb: sets up the CAMB cosmology used for camb_or_astropy = ‘camb’.
+set_cosmo: sets up the astropy cosmology used for camb_or_astropy = ‘astropy’.
+get_distance_modulus_derivatives: derivatives of the distance modulus w.r.t. parameters.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_distance_modulus_derivatives">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_distance_modulus_derivatives</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zarr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stretch_x1arr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color_carr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stepsize_frac</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">baselinecosmo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Flatw0waCDM'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_hsq_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_distance_modulus_derivatives" title="Link to this definition"></a></dt>
+<dd><blockquote>
+<div><p>obtain derivatives of distance modules (DM) w.r.t cosmological and SNe parameters</p>
+<p>Latex str:
+Eq. (1) in page 6 bottom of <a class="reference external" href="https://arxiv.org/abs/2401.02929">https://arxiv.org/abs/2401.02929</a>
+$mu_{{</p>
+</div></blockquote>
+<p>m obs}, i} = m_{x, i} + lpha x_{1, i} - eta c_{i} + gamma G_{{
+m host}, i} - M - Delta mu_{{
+m bias}, i}$</p>
+<blockquote>
+<div><p>zarr: float array - redshift for which DM derivatives are required
+param_dict: dictionary with parameter values
+params: params to calcualte the derivatives for
+stretch_x1arr: SNe stretch x1. Necessary for alpha.
+color_carr: SNe colour c. Necessary for beta.
+stepsize_frac: stepsize to be used for parameters for the finite difference method.</p>
+<blockquote>
+<div><p>Default: 10 per cent of the fiducial parameter value (stepsize_frac * fiducial_parameter_value)</p>
+</div></blockquote>
+<dl class="simple">
+<dt>baselinecosmo: Baseline cosmology to use.</dt><dd><p>Default is Flatw0waCDM</p>
+</dd>
+<dt>camb_or_astropy: str - ‘camb’ to use CAMB’s angular diameter distance (dark energy via</dt><dd><p>the PPF w0-wa model; curvature from ‘omk’), or ‘astropy’ to use cosmo.distmod
+(always flat). Default: ‘camb’.
+Must be either [‘camb’, ‘astropy’]</p>
+</dd>
+</dl>
+<p>Returns:
+distance_modulus_deriv_dict: distance_modulus derivative dictionary. Keys are the redshift values.</p>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.set_camb">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">set_camb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">param_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thetastar_or_cosmomctheta_or_h</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'h'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WantTransfer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_arr_for_matter_power</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.set_camb" title="Link to this definition"></a></dt>
+<dd><p>Set up a CAMB cosmology from a parameter dictionary and run CAMB.</p>
+<p>Dark energy uses the PPF w0-wa model (w = ‘ws’, wa = ‘wa’). If the ‘As’ value is
+greater than 3, it is interpreted as ln(1e10 As) and converted to As.</p>
+<p>Parameters:
+param_dict: dict - parameter values. Always required: ‘ombh2’, ‘omch2’, ‘neff’, ‘mnu’,</p>
+<blockquote>
+<div><p>‘omk’, ‘tau’, ‘YHe’, ‘Alens’, ‘num_nu_massive’, ‘ws’, ‘wa’, ‘As’, ‘ns’, ‘r’, ‘nrun’,
+plus the parameter chosen by thetastar_or_cosmomctheta_or_h (‘h’, ‘thetastar’ or
+‘cosmomc_theta’).
+If lmax is None, also: ‘max_l_tensor’, ‘max_eta_k_tensor’, ‘AccuracyBoost’,
+‘lAccuracyBoost’, ‘lSampleBoost’, ‘do_late_rad_truncation’, ‘max_l_limit’,
+‘lens_potential_accuracy’, ‘max_eta_k’.</p>
+</div></blockquote>
+<dl class="simple">
+<dt>thetastar_or_cosmomctheta_or_h: str - parameter used to fix the expansion rate:</dt><dd><p>‘h’ (H0 = 100 h), ‘thetastar’ (angular size of the sound horizon) or
+‘cosmomc_theta’ (CosmoMC approximation to it). Default: ‘h’.</p>
+</dd>
+<dt>lmax: int - if None, use the full accuracy and lmax settings from param_dict</dt><dd><p>(for CMB power spectra). If given, use CAMB defaults with set_for_lmax(lmax);
+a small value (e.g. 10) gives a fast setup for background quantities such as distances.
+Default: None.</p>
+</dd>
+</dl>
+<p>WantTransfer: bool - compute matter transfer functions. Default: True.
+z_arr_for_matter_power: array - redshifts at which to compute the matter power spectrum</p>
+<blockquote>
+<div><p>(kmax = 2), e.g. to get sigma8. Default: None (not computed).</p>
+</div></blockquote>
+<p>Returns:
+pars: camb.CAMBparams - the CAMB parameter object.
+results: camb.CAMBdata - CAMB results (distances, power spectra, sigma8, etc.).</p>
+<p>See also:
+get_camb_cl: CMB power spectra (via cobaya, or CAMB directly).
+get_distance_modulus: uses set_camb() for CAMB-based distance moduli.
+get_cosmo_param_derivatives: uses set_camb() for derived-parameter derivatives.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_camb_cl">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_camb_cl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">param_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">which_spectra</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_cl</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thetastar_or_cosmomctheta_or_h</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'h'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_l</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required_spectra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">['TT',</span> <span class="pre">'EE',</span> <span class="pre">'TE',</span> <span class="pre">'BB',</span> <span class="pre">'PP',</span> <span class="pre">'Tphi',</span> <span class="pre">'Ephi']</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_dl</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lmin_dic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lmax_dic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WantTransfer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_arr_for_matter_power</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_cobaya_based_setup</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_camb_cl" title="Link to this definition"></a></dt>
+<dd><p>set CAMB cosmology and get power spectra in uK^2 units</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_camb_cl_and_derivatives">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_camb_cl_and_derivatives</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_steps_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stepsize_frac</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_cl</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">which_spectra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'lensed_scalar'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_l</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thetastar_or_cosmomctheta_or_h</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'h'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">get_derivatives</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required_spectra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">['TT',</span> <span class="pre">'EE',</span> <span class="pre">'TE',</span> <span class="pre">'BB',</span> <span class="pre">'PP',</span> <span class="pre">'Tphi',</span> <span class="pre">'Ephi']</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_dl</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_cobaya_based_setup</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_camb_cl_and_derivatives" title="Link to this definition"></a></dt>
+<dd><p>Get CMB power spectra from CAMB, and optionally their derivatives with respect to parameters.</p>
+<p>The fiducial spectra are computed with get_camb_cl(). For each parameter p, the
+derivative is a central finite difference:</p>
+<blockquote>
+<div><p>dC_l/dp = [ C_l(p + step) - C_l(p - step) ] / (2 * step),</p>
+</div></blockquote>
+<p>with all other parameters held at their fiducial values.</p>
+<p>Parameters:
+params: list - parameter names to take derivatives with respect to. Each must be a key</p>
+<blockquote>
+<div><p>of param_dict. Processed in alphabetical order.</p>
+</div></blockquote>
+<dl class="simple">
+<dt>param_dict: dict - fiducial parameter values, plus the CAMB settings needed by</dt><dd><p>get_camb_cl() / set_camb() (e.g. ‘min_l_limit’, ‘max_l_limit’, ‘tcmb’).
+Not modified (a copy is used).</p>
+</dd>
+<dt>param_steps_dict: dict - absolute step size for each parameter in params, keyed by name.</dt><dd><p>Default: None, which uses stepsize_frac.</p>
+</dd>
+<dt>stepsize_frac: float - step size as a fraction of the fiducial value</dt><dd><p>(step = stepsize_frac * fiducial value). If the fiducial value is 0, stepsize_frac
+itself is used as the absolute step. Only used if param_steps_dict is None.
+Default: 0.01 (1 per cent).</p>
+</dd>
+<dt>raw_cl: bool - if True, return C_l; if False, return D_l = l(l+1) C_l / (2 pi).</dt><dd><p>Default: True.</p>
+</dd>
+<dt>which_spectra: str - CAMB spectra to return: ‘lensed_scalar’ or ‘unlensed_scalar’</dt><dd><p>(with use_cobaya_based_setup = False, any key of CAMB’s get_cmb_power_spectra(),
+e.g. ‘total’). Default: ‘lensed_scalar’.</p>
+</dd>
+</dl>
+<p>delta_l: float - passed to get_camb_cl() but not used. Default: 1.
+thetastar_or_cosmomctheta_or_h: str - parameter used to fix the expansion rate:</p>
+<blockquote>
+<div><p>‘h’, ‘thetastar’ or ‘cosmomc_theta’. Passed to set_camb(). Default: ‘h’.</p>
+</div></blockquote>
+<p>get_derivatives: bool - if False, only the fiducial spectra are computed. Default: True.
+required_spectra: list - spectra to return: any of ‘TT’, ‘EE’, ‘TE’, ‘BB’, ‘PP’,</p>
+<blockquote>
+<div><p>‘Tphi’, ‘Ephi’. Default: all of them.</p>
+</div></blockquote>
+<p>return_dl: bool - passed to get_camb_cl() but not used (see raw_cl). Default: False.
+use_cobaya_based_setup: bool - if True, compute the spectra through cobaya’s CAMB</p>
+<blockquote>
+<div><p>interface; if False, call CAMB directly. Default: False.</p>
+</div></blockquote>
+<p>quiet: bool - if False, print progress. Default: True.</p>
+<p>Returns:
+pars: camb.CAMBparams - CAMB parameters for the fiducial cosmology</p>
+<blockquote>
+<div><p>(None if use_cobaya_based_setup is True).</p>
+</div></blockquote>
+<p>cl_dic: dict - fiducial spectra in uK^2, keyed by ‘els’ and the names in required_spectra.
+cl_deriv_dic: dict - derivatives, keyed by parameter and then by spectrum:</p>
+<blockquote>
+<div><p>cl_deriv_dic[param][spectrum] is an array with the same length as cl_dic[‘els’].
+None if get_derivatives is False.</p>
+</div></blockquote>
+<p>Notes:
+When stepping ‘h’, any ‘H0’ in the parameter dictionary is removed so that it is
+recomputed from the stepped ‘h’. Likewise, when stepping ‘logA’, any ‘As’ is removed
+so that it is recomputed from the stepped ‘logA’.</p>
+<p>See also:
+get_camb_cl: computes the spectra at a single set of parameter values.
+set_camb: sets up the CAMB cosmology.
+get_knox_errors_parent: errors on the spectra in cl_dic.
+get_obs_cov_mat, get_fisher: use cl_dic and cl_deriv_dic to build the Fisher matrix.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_sne_distance_modulus_fisher">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_sne_distance_modulus_fisher</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">covariance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zarr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance_modulus_deriv_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cov_inv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_sne_distance_modulus_fisher" title="Link to this definition"></a></dt>
+<dd><p>Get the Fisher matrix for a set of supernova distance moduli.</p>
+<dl class="simple">
+<dt>For N supernovae with distance-modulus covariance C, the Fisher matrix is</dt><dd><p>F_ij = (d mu / d p_i)^T  C^{-1}  (d mu / d p_j),</p>
+</dd>
+</dl>
+<p>where d mu / d p_i is the length-N vector of derivatives of the distance modulus
+with respect to parameter p_i, evaluated at each supernova’s redshift.</p>
+<p>Parameters:
+params: list - parameter names. Sets the order of the rows/columns of F.
+covariance: 2D array (N x N) - covariance of the distance moduli (statistical +</p>
+<blockquote>
+<div><p>systematic). Not used if cov_inv is given.</p>
+</div></blockquote>
+<p>zarr: array - redshifts of the N supernovae, in the same order as the covariance.
+distance_modulus_deriv_dict: dict - derivatives of the distance modulus, keyed by</p>
+<blockquote>
+<div><p>redshift and then by parameter name: distance_modulus_deriv_dict[z][p].
+Output of get_distance_modulus_derivatives().</p>
+</div></blockquote>
+<dl class="simple">
+<dt>cov_inv: 2D array (N x N) - precomputed inverse covariance. Default: None, in which</dt><dd><p>case it is computed with scipy.linalg.pinv(covariance). Pass it in to avoid
+recomputing it when calling this function several times.</p>
+</dd>
+</dl>
+<p>Returns:
+F: 2D array (nparams x nparams) - symmetric Fisher matrix, in the order of params.</p>
+<p>See also:
+get_distance_modulus_derivatives: computes distance_modulus_deriv_dict.
+combine_fisher: combines this with other Fisher matrices (e.g. CMB).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_fisher">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_fisher</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ell</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deriv_vector_dic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">full_cov_mat_dic</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_fisher" title="Link to this definition"></a></dt>
+<dd><p>Get the Fisher matrix for a set of power spectra, summed over multipoles.</p>
+<p>At each multipole l, the derivatives of all the spectra in obs_arr with respect to
+a parameter form a vector dC_l/dp_i, and the Fisher matrix is</p>
+<blockquote>
+<div><p>F_ij = sum_l (dC_l/dp_i)^T  Cov_l^{-1}  (dC_l/dp_j),</p>
+</div></blockquote>
+<p>where Cov_l is the covariance of the spectra at that multipole. The covariance is
+inverted with a pseudo-inverse, and multipoles where the covariance is all zeros
+are skipped. The sum runs over each entry of ell, so ell should contain every
+multipole unless the covariance already accounts for the bin width.</p>
+<p>Parameters:
+ell: array - multipoles.
+params: list - parameter names. Sets the order of the rows/columns of the Fisher matrix.
+deriv_vector_dic: dict - derivatives of the spectra, keyed by parameter and then by</p>
+<blockquote>
+<div><p>spectrum name: deriv_vector_dic[param][spectrum] is an array with the same length
+as ell. Output format of get_camb_cl_and_derivatives().</p>
+</div></blockquote>
+<dl class="simple">
+<dt>full_cov_mat_dic: dict - covariance matrix at each multipole stored in full_cov_mat_dic[‘cov_mat_dic’], keyed by the index of the</dt><dd><p>multipole in ell. full_cov_mat_dic[‘obs_arr’] is the list of spectrum names in the data vector that are in the rows/columns of the covariance matrix.
+Output of get_obs_cov_mat().</p>
+</dd>
+</dl>
+<p>Returns:
+fisher_mat: 2D array (nparams x nparams) - Fisher matrix, in the order of params.</p>
+<p>See also:
+get_obs_cov_mat: computes full_cov_mat_dic.
+get_camb_cl_and_derivatives: computes the CMB power spectrum derivatives.
+get_sigma_of_a_parameter: extracts parameter errors from the Fisher matrix.
+combine_fisher: combines this with other Fisher matrices.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_obs_vec_id">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_obs_vec_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obsvecsplitter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_vector_dic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_obs_vec_id" title="Link to this definition"></a></dt>
+<dd><p>Get the name of the spectrum formed by two observables.</p>
+<p>The name joins the two observable names, e.g. obs1 = ‘T’, obs2 = ‘E’ -&gt; ‘TE’.
+If data_vector_dic is given and that name is not one of its keys, the reversed
+name (‘ET’) is returned instead, so the cross-spectrum is found whichever order
+it was stored in.</p>
+<p>Parameters:
+obs1: str - name of the first observable (e.g. ‘T’).
+obs2: str - name of the second observable (e.g. ‘E’).
+obsvecsplitter: str - separator placed between the two names. Default: ‘’ (no separator).
+data_vector_dic: dict - power spectra keyed by spectrum name. Used only to choose</p>
+<blockquote>
+<div><p>between obs1+obs2 and obs2+obs1. Default: None (always returns obs1+obs2).</p>
+</div></blockquote>
+<p>Returns:
+obsvecname: str - spectrum name, e.g. ‘TE’ (or ‘ET’ if only that is in data_vector_dic).</p>
+<blockquote>
+<div><p>Note: the reversed name is not itself checked, so if neither name is in
+data_vector_dic, the reversed name is returned and the lookup will fail later.</p>
+</div></blockquote>
+<p>See also:
+get_obs_cov_mat: uses this to find the spectra entering each covariance element.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fisher_tools.get_obs_cov_mat">
+<span class="sig-prename descclassname"><span class="pre">fisher_tools.</span></span><span class="sig-name descname"><span class="pre">get_obs_cov_mat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ell</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_vector_dic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fsky_dic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">noise_vector_dic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_arr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fisher_tools.get_obs_cov_mat" title="Link to this definition"></a></dt>
+<dd><p>Get the Gaussian covariance matrix of a set of auto- and cross-spectra at each multipole.</p>
+<dl class="simple">
+<dt>For spectra C_l^{AB} and C_l^{CD}, the covariance at multipole l is</dt><dd><dl class="simple">
+<dt>Cov(C_l^{AB}, C_l^{CD}) = [ C_l^{AC} C_l^{BD} + C_l^{AD} C_l^{BC} ]</dt><dd><p>/ ( (2l + 1) * sqrt(fsky_AB * fsky_CD) ),</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p>where noise is added to auto-spectra only (e.g. C_l^{AA} -&gt; C_l^{AA} + N_l^{AA}).
+The covariance is per multipole (no bin-width factor delta_el), and noise between
+different observables is assumed uncorrelated.</p>
+<p>Each observable is one character (e.g. ‘T’, ‘E’, ‘k’ for CMB lensing, ‘g’ for galaxies),
+and each spectrum is named by joining two observables (e.g. ‘TT’, ‘TE’, ‘kg’).
+A spectrum and its reverse (e.g. ‘TE’ and ‘ET’) are treated as the same; whichever
+name is in data_vector_dic is used.</p>
+<p>Parameters:
+ell: array - multipoles.
+data_vector_dic: dict - signal power spectra, keyed by two-character spectrum name</p>
+<blockquote>
+<div><p>(‘TT’, ‘TE’, ‘kg’, …). Each value is an array with the same length as ell.
+Must contain every spectrum needed by the covariance (e.g. for ‘TE’ x ‘TE’:
+‘TT’, ‘EE’ and ‘TE’).</p>
+</div></blockquote>
+<p>fsky_dic: dict - sky fraction for each spectrum, keyed by the same names as data_vector_dic.
+noise_vector_dic: dict - noise power spectra of the auto-spectra, keyed by spectrum name</p>
+<blockquote>
+<div><p>(‘TT’, ‘EE’, ‘kk’, …), same length as ell. Spectra not in the dict get no noise.
+Default: None (no noise).</p>
+</div></blockquote>
+<dl class="simple">
+<dt>obs_arr: list - spectrum names defining the data vector, in covariance-matrix order.</dt><dd><p>Default: None, which uses every unique pair of the observables found in the keys of
+data_vector_dic (sorted alphabetically, e.g. [‘EE’, ‘ET’, ‘TT’]).</p>
+</dd>
+</dl>
+<p>Returns:
+full_cov_mat_dic: dict - full_cov_mat_dic[‘cov_mat_dic’] contains the covariance matrix (len(obs_arr) x len(obs_arr)) at each multipole,</p>
+<blockquote>
+<div><p>keyed by the index of the multipole in ell (not by the multipole value).
+full_cov_mat_dic[‘obs_arr’] contains the list of spectra/observables that went into the row/columns of the covariance matrix.</p>
+</div></blockquote>
+<p>See also:
+get_obs_vec_id: matches a spectrum name to its reversed form in data_vector_dic.
+get_fisher: takes full_cov_mat_dic as input to build the Fisher matrix.
+get_knox_errors: Knox errors for a single spectrum.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="FisherCorner documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Srini Raghunathan.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
